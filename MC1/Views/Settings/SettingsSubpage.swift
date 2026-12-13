@@ -15,7 +15,6 @@ enum SettingsSubpage: Hashable {
   case translateIntoLanguage
   case presetLocation
   case offlineMaps
-  case takServer
   case manageRegions
   case support
   case bluetoothLink
@@ -43,7 +42,7 @@ enum SettingsSubpage: Hashable {
       detail == .language
     case .presetLocation:
       detail == .radio && device?.clientRepeat != true
-    case .offlineMaps, .takServer:
+    case .offlineMaps:
       detail == .maps
     case .manageRegions:
       detail == .advanced && device?.supportsDefaultFloodScope == true
@@ -138,8 +137,6 @@ private struct SettingsSubpageDestination: View {
       TranslateIntoLanguageView()
     case .offlineMaps:
       OfflineMapSettingsView()
-    case .takServer:
-      TAKSettingsView()
     case .support:
       SupportDevelopmentView()
     case .presetLocation:

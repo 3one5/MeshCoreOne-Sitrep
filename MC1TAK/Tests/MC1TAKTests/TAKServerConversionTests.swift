@@ -54,6 +54,18 @@ struct TAKServerConversionTests {
     #expect(TAKServer.incoming(from: CoTMessage(uid: "x", type: "a-u-G")) == nil)
   }
 
+  @Test(arguments: ["u-d-r", "u-d-c-c", "u-d-f", "u-rb-a", "b-m-r"])
+  func `drawings and routes are not treated as markers`(type: String) {
+    let shape = CoTMessage(uid: "shape-1", type: type, latitude: 39.5, longitude: -105.1)
+    #expect(TAKServer.incoming(from: shape) == nil)
+  }
+
+  @Test
+  func `a plain point is still a marker`() {
+    let point = CoTMessage(uid: "pt-1", type: "u-d-p", latitude: 39.5, longitude: -105.1)
+    #expect(TAKServer.incoming(from: point) != nil)
+  }
+
   @Test
   func `outgoing chat carries sender and room`() throws {
     let chat = TAKChatMessage(text: "Copy that", senderUID: "MeshCore-ab12", senderCallsign: "Base")

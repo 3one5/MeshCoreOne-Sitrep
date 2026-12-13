@@ -13,6 +13,7 @@ enum SettingsDetail: Hashable {
   case blocksAndFilters
   case appearance
   case maps
+  case tak
   case language
   case backup
   case support
@@ -24,7 +25,7 @@ enum SettingsDetail: Hashable {
     switch self {
     case .deviceInfo, .radio, .location, .connection, .advanced:
       true
-    case .notifications, .chats, .blocksAndFilters, .appearance, .maps, .language, .backup, .support, .feedback:
+    case .notifications, .chats, .blocksAndFilters, .appearance, .maps, .tak, .language, .backup, .support, .feedback:
       false
     }
   }

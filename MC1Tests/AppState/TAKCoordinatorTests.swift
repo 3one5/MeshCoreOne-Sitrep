@@ -55,4 +55,24 @@ struct TAKCoordinatorTests {
     #expect(uid.count == "MeshCore-".count + 12)
     #expect(uid == TAKCoordinator.uid(for: contact))
   }
+
+  @Test
+  func `positions are sent after moving far enough, no more often than the interval`() {
+    func send(elapsed: TimeInterval, moved: Double, resend: TimeInterval = 600) -> Bool {
+      TAKCoordinator.shouldSendPosition(
+        elapsed: elapsed, moved: moved, minimumInterval: 60, minimumMovement: 30, stationaryResend: resend
+      )
+    }
+    #expect(!send(elapsed: 30, moved: 500)) // too soon
+    #expect(send(elapsed: 61, moved: 31)) // moved enough
+    #expect(!send(elapsed: 300, moved: 10)) // not far enough, not yet time to resend
+    #expect(send(elapsed: 600, moved: 0)) // stationary resend
+    #expect(!send(elapsed: 7200, moved: 0, resend: 0)) // movement only
+  }
+
+  @Test
+  func `a stored distance snaps to the nearest offered option`() {
+    #expect(TAKCoordinator.closest(to: 26, in: [10, 25, 50]) == 25)
+    #expect(TAKCoordinator.closest(to: 30.48, in: [15.24, 30.48, 76.2]) == 30.48)
+  }
 }

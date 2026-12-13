@@ -75,7 +75,7 @@ In Xcode: Product → Test (⌘U), or just the new tests:
   encoder, datecodes and Maidenhead grids, with tests in `MC1ServicesTests/SitRepTests.swift`.
 
 - **TAK server for iTAK** (`MC1TAK/`, `MC1/State/TAKCoordinator.swift`, `TAKMeshCodec.swift`,
-  `MC1/Views/Settings/TAKSettingsView.swift`): Settings → Maps → TAK (iTAK). A local TAK
+  `MC1/Views/Settings/TAKSettingsView.swift`): Settings → TAK (iTAK). A local TAK
   server that iTAK connects to via an exported data package. Two private team channels:
   `iTAK` mirrors TAK group chat as plain text; `iTAKdata` carries phone GPS positions
   (`P1 lat lon …`) and TAK markers (`M1 lat lon type name`). SitReps and MeshCore contacts that

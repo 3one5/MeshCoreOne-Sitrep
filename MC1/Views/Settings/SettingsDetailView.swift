@@ -34,6 +34,8 @@ struct SettingsDetailView: View {
       AppearanceView()
     case .maps:
       MapsSettingsView()
+    case .tak:
+      TAKSettingsView()
     case .language:
       LanguageSettingsView()
     case .backup:

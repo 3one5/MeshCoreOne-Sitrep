@@ -6,7 +6,7 @@ import SwiftUI
 
 private let channelLogger = Logger(subsystem: "com.mc1", category: "TAKSettings")
 
-/// Settings → Maps → TAK (iTAK): run the local TAK server, export the iTAK data package,
+/// Settings → TAK (iTAK): run the local TAK server, export the iTAK data package,
 /// and set up or share the team's private iTAK channel.
 struct TAKSettingsView: View {
   @Environment(\.appState) private var appState
@@ -107,6 +107,29 @@ struct TAKSettingsView: View {
         ForEach(TAKCoordinator.positionIntervals, id: \.self) { interval in
           Text(Duration.seconds(interval).formatted(.units(allowed: [.minutes, .seconds], width: .wide)))
             .tag(interval)
+        }
+      }
+      .disabled(!coordinator.sharesPosition)
+      Picker(L10n.Settings.Tak.minimumMovement, selection: Binding(
+        get: { coordinator.minimumMovement },
+        set: { coordinator.minimumMovement = $0 }
+      )) {
+        ForEach(TAKCoordinator.movementOptions, id: \.self) { meters in
+          Text(TAKCoordinator.movementLabel(meters)).tag(meters)
+        }
+      }
+      .disabled(!coordinator.sharesPosition)
+      Picker(L10n.Settings.Tak.stationaryResend, selection: Binding(
+        get: { coordinator.stationaryResend },
+        set: { coordinator.stationaryResend = $0 }
+      )) {
+        ForEach(TAKCoordinator.stationaryResendOptions, id: \.self) { interval in
+          if interval == 0 {
+            Text(L10n.Settings.Tak.stationaryResendNever).tag(interval)
+          } else {
+            Text(Duration.seconds(interval).formatted(.units(allowed: [.hours, .minutes], width: .wide)))
+              .tag(interval)
+          }
         }
       }
       .disabled(!coordinator.sharesPosition)

@@ -134,6 +134,10 @@ struct SettingsListContent: View {
         TintedLabel(L10n.Settings.Maps.title, systemImage: "map.fill")
       }
 
+      SettingsDetailRow(detail: .tak) {
+        TintedLabel(L10n.Settings.Tak.title, systemImage: "scope")
+      }
+
       SettingsDetailRow(detail: .backup) {
         TintedLabel(L10n.Settings.Settings.Backup.title, systemImage: "archivebox.fill")
       }

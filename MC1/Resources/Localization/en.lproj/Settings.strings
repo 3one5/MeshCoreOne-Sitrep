@@ -2415,8 +2415,6 @@
 /* TAK settings: screen and row title */
 "tak.title" = "TAK (iTAK)";
 
-/* TAK settings: footer under the row in Maps settings */
-"tak.rowFooter" = "Connect iTAK on this phone to your MeshCore team.";
 
 /* TAK settings: server on/off */
 "tak.serverToggle" = "TAK Server";
@@ -2487,11 +2485,20 @@
 /* TAK settings: minimum time between position updates */
 "tak.positionInterval" = "Send at Most Every";
 
+/* TAK settings: distance to move before sending a new position */
+"tak.minimumMovement" = "Send When Moved";
+
+/* TAK settings: resend an unchanged position */
+"tak.stationaryResend" = "Resend When Not Moving";
+
+/* TAK settings: never resend an unchanged position */
+"tak.stationaryResendNever" = "Never";
+
 /* TAK settings: when the position was last sent */
 "tak.lastSent" = "Last Sent";
 
 /* TAK settings: position sharing footer */
-"tak.positionFooter" = "While the TAK server is on, this phone's GPS position is sent on the team data channel when you have moved, and every 10 minutes when you haven't. Shorter intervals use more airtime on the mesh.";
+"tak.positionFooter" = "While the TAK server is on, this phone's GPS position is sent on the team data channel after you move the chosen distance, no more often than the chosen interval. Resending while not moving keeps you from going gray in teammates' iTAK. Shorter intervals and distances use more airtime on the mesh.";
 
 /* TAK settings: shown while a team channel is being created */
 "tak.creatingChannel" = "Creating channel on your radio…";

@@ -335,6 +335,7 @@ public final class TAKServer {
       ))
     }
     if message.type.hasPrefix("t-") { return nil } // pings, protocol control
+    if isDrawing(type: message.type) { return nil } // shapes keep only their center point here
     let hasPlace = message.latitude != 0 || message.longitude != 0
     guard hasPlace else { return nil }
     if message.type.lowercased().hasPrefix("a-f-g") {
@@ -358,6 +359,14 @@ public final class TAKServer {
       remarks: message.remarks,
       staleAfter: max(60, message.stale.timeIntervalSince(message.time))
     ))
+  }
+
+  /// Drawings and routes: rectangles, circles, freehand lines, range-and-bearing lines and
+  /// routes. Their geometry isn't carried, so they aren't treated as point markers.
+  static func isDrawing(type: String) -> Bool {
+    let lower = type.lowercased()
+    if lower == "u-d-p" { return false } // a plain point
+    return lower.hasPrefix("u-d-") || lower.hasPrefix("u-rb") || lower.hasPrefix("u-r-b") || lower.hasPrefix("b-m-r")
   }
 
   // MARK: Listener and connections

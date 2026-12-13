@@ -6488,6 +6488,8 @@ public enum L10n {
       public static let exportPackage = L10n.tr("Settings", "tak.exportPackage", fallback: "Export iTAK Data Package")
       /// TAK settings: when the position was last sent
       public static let lastSent = L10n.tr("Settings", "tak.lastSent", fallback: "Last Sent")
+      /// TAK settings: distance to move before sending a new position
+      public static let minimumMovement = L10n.tr("Settings", "tak.minimumMovement", fallback: "Send When Moved")
       /// TAK settings: no free channel slot
       public static let noFreeSlot = L10n.tr("Settings", "tak.noFreeSlot", fallback: "All channel slots on your radio are in use. Remove a channel and try again.")
       /// TAK settings: data package instructions
@@ -6497,13 +6499,11 @@ public enum L10n {
       /// TAK settings: client used an outdated package
       public static let packageOutdated = L10n.tr("Settings", "tak.packageOutdated", fallback: "iTAK tried to connect with an old data package. Export a new one and import it in iTAK.")
       /// TAK settings: position sharing footer
-      public static let positionFooter = L10n.tr("Settings", "tak.positionFooter", fallback: "While the TAK server is on, this phone's GPS position is sent on the team data channel when you have moved, and every 10 minutes when you haven't. Shorter intervals use more airtime on the mesh.")
+      public static let positionFooter = L10n.tr("Settings", "tak.positionFooter", fallback: "While the TAK server is on, this phone's GPS position is sent on the team data channel after you move the chosen distance, no more often than the chosen interval. Resending while not moving keeps you from going gray in teammates' iTAK. Shorter intervals and distances use more airtime on the mesh.")
       /// TAK settings: position sharing section header
       public static let positionHeader = L10n.tr("Settings", "tak.positionHeader", fallback: "My Position")
       /// TAK settings: minimum time between position updates
       public static let positionInterval = L10n.tr("Settings", "tak.positionInterval", fallback: "Send at Most Every")
-      /// TAK settings: footer under the row in Maps settings
-      public static let rowFooter = L10n.tr("Settings", "tak.rowFooter", fallback: "Connect iTAK on this phone to your MeshCore team.")
       /// TAK settings: server footer
       public static let serverFooter = L10n.tr("Settings", "tak.serverFooter", fallback: "iTAK connects to this app on your phone. Chat on the iTAK channel, team positions and markers on the iTAKdata channel, SitReps, and MeshCore contacts that share their location all appear in iTAK. Keep this app running in the background while you use iTAK.")
       /// TAK settings: server on/off
@@ -6514,6 +6514,10 @@ public enum L10n {
       }
       /// TAK settings: send this phone's position on the data channel
       public static let sharePosition = L10n.tr("Settings", "tak.sharePosition", fallback: "Share My Position")
+      /// TAK settings: resend an unchanged position
+      public static let stationaryResend = L10n.tr("Settings", "tak.stationaryResend", fallback: "Resend When Not Moving")
+      /// TAK settings: never resend an unchanged position
+      public static let stationaryResendNever = L10n.tr("Settings", "tak.stationaryResendNever", fallback: "Never")
       /// TAK settings: number of connected TAK apps
       public static func statusConnected(_ p1: Any) -> String {
         return L10n.tr("Settings", "tak.statusConnected", String(describing: p1), fallback: "%@ connected")

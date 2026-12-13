@@ -33,9 +33,23 @@ final class TAKCoordinator {
   static let teamPositionStaleAfter: TimeInterval = 15 * 60
   /// Choices for how often this phone may send its position.
   static let positionIntervals: [TimeInterval] = [30, 60, 120, 300, 600]
-  /// Below this much movement, a position is only resent as a heartbeat.
-  static let minimumMovement: CLLocationDistance = 25
-  static let heartbeatInterval: TimeInterval = 10 * 60
+  /// Choices for how far this phone must move before its position is sent again, in meters:
+  /// round feet and miles where the phone uses US units, round meters elsewhere.
+  static var movementOptions: [CLLocationDistance] {
+    usesUSUnits
+      ? [50, 100, 250, 500].map { $0 * 0.3048 } + [0.25, 0.5, 1].map { $0 * 1609.344 }
+      : [10, 25, 50, 100, 250, 500, 1000]
+  }
+  static var defaultMovement: CLLocationDistance {
+    usesUSUnits ? 100 * 0.3048 : 25
+  }
+  /// Choices for resending an unchanged position so teammates don't go grey; 0 means never.
+  static let stationaryResendOptions: [TimeInterval] = [0, 10 * 60, 30 * 60, 60 * 60]
+  static let defaultStationaryResend: TimeInterval = 10 * 60
+
+  static var usesUSUnits: Bool {
+    Locale.current.measurementSystem == .us
+  }
   /// On start, iTAKdata messages this recent are replayed so teammates show up at once.
   static let dataBackfill: TimeInterval = 30 * 60
   /// SitReps without an expiration leave TAK after this long.
@@ -44,6 +58,8 @@ final class TAKCoordinator {
   private static let enabledKey = "takServerEnabled"
   private static let sharePositionKey = "takSharePosition"
   private static let positionIntervalKey = "takPositionInterval"
+  private static let minimumMovementKey = "takMinimumMovement"
+  private static let stationaryResendKey = "takStationaryResend"
   private static let groupChatroom = "All Chat Rooms"
   private static let channelFetchLimit = 100
   private static let sitRepFetchLimit = 500
@@ -55,6 +71,14 @@ final class TAKCoordinator {
   }
   var positionInterval: TimeInterval {
     didSet { defaults.set(positionInterval, forKey: Self.positionIntervalKey) }
+  }
+  /// Send a new position only after moving at least this far (meters).
+  var minimumMovement: CLLocationDistance {
+    didSet { defaults.set(minimumMovement, forKey: Self.minimumMovementKey) }
+  }
+  /// Resend an unchanged position this often; 0 means only send after moving.
+  var stationaryResend: TimeInterval {
+    didSet { defaults.set(stationaryResend, forKey: Self.stationaryResendKey) }
   }
   private(set) var lastPositionSentAt: Date?
 
@@ -82,6 +106,18 @@ final class TAKCoordinator {
     sharesPosition = defaults.object(forKey: Self.sharePositionKey) as? Bool ?? true
     let interval = defaults.double(forKey: Self.positionIntervalKey)
     positionInterval = Self.positionIntervals.contains(interval) ? interval : 60
+    let storedMovement = defaults.double(forKey: Self.minimumMovementKey)
+    minimumMovement = storedMovement > 0
+      ? Self.closest(to: storedMovement, in: Self.movementOptions)
+      : Self.defaultMovement
+    let storedResend = defaults.object(forKey: Self.stationaryResendKey) as? Double
+    stationaryResend = storedResend.flatMap { Self.stationaryResendOptions.contains($0) ? $0 : nil }
+      ?? Self.defaultStationaryResend
+  }
+
+  /// The option nearest `value`, so a choice made under other units still maps to a row.
+  static func closest(to value: Double, in options: [Double]) -> Double {
+    options.min { abs($0 - value) < abs($1 - value) } ?? value
   }
 
   // MARK: - Lifecycle
@@ -215,10 +251,14 @@ final class TAKCoordinator {
     }
     let now = Date()
     if let lastSent = lastPositionSentAt {
-      let elapsed = now.timeIntervalSince(lastSent)
-      guard elapsed >= positionInterval else { return }
       let moved = lastSentLocation.map { location.distance(from: $0) } ?? .infinity
-      guard moved >= Self.minimumMovement || elapsed >= Self.heartbeatInterval else { return }
+      guard Self.shouldSendPosition(
+        elapsed: now.timeIntervalSince(lastSent),
+        moved: moved,
+        minimumInterval: positionInterval,
+        minimumMovement: minimumMovement,
+        stationaryResend: stationaryResend
+      ) else { return }
     }
     let text = TAKMeshCodec.encode(Self.codecPosition(from: location))
     lastPositionSentAt = now
@@ -227,6 +267,37 @@ final class TAKCoordinator {
     } else {
       lastPositionSentAt = nil
     }
+  }
+
+  /// Whether a new fix should be sent, given time and distance since the last one sent.
+  static func shouldSendPosition(
+    elapsed: TimeInterval,
+    moved: CLLocationDistance,
+    minimumInterval: TimeInterval,
+    minimumMovement: CLLocationDistance,
+    stationaryResend: TimeInterval
+  ) -> Bool {
+    guard elapsed >= minimumInterval else { return false }
+    if moved >= minimumMovement { return true }
+    return stationaryResend > 0 && elapsed >= stationaryResend
+  }
+
+  /// Display text for a movement option, in the units it was chosen in.
+  static func movementLabel(_ meters: CLLocationDistance) -> String {
+    let style = Measurement<UnitLength>.FormatStyle(
+      width: .abbreviated,
+      usage: .asProvided,
+      numberFormatStyle: .number.precision(.fractionLength(0...2))
+    )
+    if usesUSUnits {
+      let feet = meters / 0.3048
+      return feet < 1000
+        ? Measurement(value: feet.rounded(), unit: UnitLength.feet).formatted(style)
+        : Measurement(value: meters / 1609.344, unit: UnitLength.miles).formatted(style)
+    }
+    return meters < 1000
+      ? Measurement(value: meters.rounded(), unit: UnitLength.meters).formatted(style)
+      : Measurement(value: meters / 1000, unit: UnitLength.kilometers).formatted(style)
   }
 
   static func codecPosition(from location: CLLocation) -> TAKMeshCodec.Position {

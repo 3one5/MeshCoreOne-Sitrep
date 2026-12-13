@@ -45,6 +45,9 @@ struct MapPoint: Identifiable, Equatable {
     case sitrepCheckInGreen
     case sitrepCheckInYellow
     case sitrepCheckInRed
+    /// A teammate's position from the team channel; faded once it's stale.
+    case teamMember
+    case teamMemberStale
 
     var isCenterAnchored: Bool {
       switch self {

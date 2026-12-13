@@ -582,6 +582,8 @@ extension MC1MapView.Coordinator {
     case .sitrepCheckInGreen: "pin-sitrep-checkin-green"
     case .sitrepCheckInYellow: "pin-sitrep-checkin-yellow"
     case .sitrepCheckInRed: "pin-sitrep-checkin-red"
+    case .teamMember: "pin-team-member"
+    case .teamMemberStale: "pin-team-member-stale"
     }
   }
 }

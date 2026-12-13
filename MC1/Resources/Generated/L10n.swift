@@ -3361,6 +3361,18 @@ public enum L10n {
         public static let reported = L10n.tr("Map", "sitrep.callout.reported", fallback: "Reported")
       }
     }
+    public enum Team {
+      public enum Callout {
+        /// Team map callout: altitude row
+        public static let altitude = L10n.tr("Map", "team.callout.altitude", fallback: "Altitude")
+        /// Team map callout: coordinates row
+        public static let location = L10n.tr("Map", "team.callout.location", fallback: "Location")
+        /// Team map callout: speed and heading row
+        public static let speed = L10n.tr("Map", "team.callout.speed", fallback: "Speed")
+        /// Team map callout: time of the last position
+        public static let updated = L10n.tr("Map", "team.callout.updated", fallback: "Updated")
+      }
+    }
   }
   public enum Onboarding {
     /// Location: RegionStepView.swift and PresetStepView.swift - Finishes onboarding without saving a place or writing the radio
@@ -6459,77 +6471,69 @@ public enum L10n {
         }
       }
     }
-    public enum Tak {
-      /// TAK settings: footer once a channel exists
-      public static let channelFooter = L10n.tr("Settings", "tak.channelFooter", fallback: "Teammates scan this code with their iPhone camera to join, or you can send them the link. Share it only with your team: anyone who has it can read the channel.")
-      /// TAK settings: chat channel section header
-      public static let channelHeader = L10n.tr("Settings", "tak.channelHeader", fallback: "Team Chat Channel")
-      /// TAK settings: accessibility label for a QR code. Placeholder is the channel name.
-      public static func channelQRLabel(_ p1: Any) -> String {
-        return L10n.tr("Settings", "tak.channelQRLabel", String(describing: p1), fallback: "QR code for the %@ channel")
+    public enum Team {
+      /// Team settings: channel section footer
+      public static let channelFooter = L10n.tr("Settings", "team.channelFooter", fallback: "Positions are shared on this private channel. Everyone on the team picks the same channel; teammates appear on the map.")
+      /// Team settings: channel section header
+      public static let channelHeader = L10n.tr("Settings", "team.channelHeader", fallback: "Team Channel")
+      /// Team settings: no team channel chosen
+      public static let channelNone = L10n.tr("Settings", "team.channelNone", fallback: "None")
+      /// Team settings: team channel picker
+      public static let channelPicker = L10n.tr("Settings", "team.channelPicker", fallback: "Channel")
+      /// Team settings: create a new private channel
+      public static let createChannel = L10n.tr("Settings", "team.createChannel", fallback: "Create Channel")
+      /// Team settings: create section footer
+      public static let createFooter = L10n.tr("Settings", "team.createFooter", fallback: "Creates a private channel with a new random key and makes it the team channel. One person creates it and everyone else joins theirs.")
+      /// Team settings: create section header
+      public static let createHeader = L10n.tr("Settings", "team.createHeader", fallback: "New Team Channel")
+      /// Team settings: shown while the channel is created
+      public static let creating = L10n.tr("Settings", "team.creating", fallback: "Creating channel on your radio…")
+      /// Team settings: invalid channel name
+      public static let invalidName = L10n.tr("Settings", "team.invalidName", fallback: "Enter a name. Team channels are private, so the name can't start with #.")
+      /// Team settings: when the position was last sent
+      public static let lastSent = L10n.tr("Settings", "team.lastSent", fallback: "Last Sent")
+      /// Team settings: distance to move before sending a new position
+      public static let minimumMovement = L10n.tr("Settings", "team.minimumMovement", fallback: "Send When Moved")
+      /// Team settings: channel name in use. Placeholder is the name.
+      public static func nameTaken(_ p1: Any) -> String {
+        return L10n.tr("Settings", "team.nameTaken", String(describing: p1), fallback: "A channel named %@ already exists. Choose it above, or pick another name.")
       }
-      /// TAK settings: caption under a channel QR code. Placeholder is the channel name.
-      public static func channelScanHint(_ p1: Any) -> String {
-        return L10n.tr("Settings", "tak.channelScanHint", String(describing: p1), fallback: "Scan to join %@")
+      /// Team settings: name field for a new channel
+      public static let newChannelName = L10n.tr("Settings", "team.newChannelName", fallback: "Channel name")
+      /// Team settings: no free channel slot
+      public static let noFreeSlot = L10n.tr("Settings", "team.noFreeSlot", fallback: "All channel slots on your radio are in use. Remove a channel and try again.")
+      /// Team settings: position section footer
+      public static let positionFooter = L10n.tr("Settings", "team.positionFooter", fallback: "Your phone's GPS position is sent on the team channel after you move the chosen distance, no more often than the chosen interval. Resending while not moving keeps you from fading on teammates' maps. Shorter settings use more airtime. While sharing, the app keeps using location in the background.")
+      /// Team settings: position section header
+      public static let positionHeader = L10n.tr("Settings", "team.positionHeader", fallback: "My Position")
+      /// Team settings: minimum time between position updates
+      public static let positionInterval = L10n.tr("Settings", "team.positionInterval", fallback: "Send at Most Every")
+      /// Team settings: position footer with no channel
+      public static let positionNeedsChannel = L10n.tr("Settings", "team.positionNeedsChannel", fallback: "Choose or create a team channel to start sharing your position.")
+      /// Team settings: accessibility label for the QR code. Placeholder is the channel name.
+      public static func qrLabel(_ p1: Any) -> String {
+        return L10n.tr("Settings", "team.qrLabel", String(describing: p1), fallback: "QR code for the %@ channel")
       }
-      /// TAK settings: create a private team channel. Placeholder is the channel name.
-      public static func createChannel(_ p1: Any) -> String {
-        return L10n.tr("Settings", "tak.createChannel", String(describing: p1), fallback: "Create %@ Channel")
+      /// Team settings: caption under the channel QR code. Placeholder is the channel name.
+      public static func scanHint(_ p1: Any) -> String {
+        return L10n.tr("Settings", "team.scanHint", String(describing: p1), fallback: "Scan to join %@")
       }
-      /// TAK settings: chat channel footer before it exists
-      public static let createChannelFooter = L10n.tr("Settings", "tak.createChannelFooter", fallback: "iTAK group chat is sent on this private channel as plain text, so teammates can read it in any MeshCore app. One person creates it and everyone else joins theirs.")
-      /// TAK settings: data channel footer before it exists
-      public static let createDataChannelFooter = L10n.tr("Settings", "tak.createDataChannelFooter", fallback: "Positions and markers are sent on this private channel in a compact format, keeping chat clear. One person creates it and everyone else joins theirs.")
-      /// TAK settings: shown while a team channel is being created
-      public static let creatingChannel = L10n.tr("Settings", "tak.creatingChannel", fallback: "Creating channel on your radio…")
-      /// TAK settings: data channel section header
-      public static let dataChannelHeader = L10n.tr("Settings", "tak.dataChannelHeader", fallback: "Team Data Channel")
-      /// TAK settings: export data package button
-      public static let exportPackage = L10n.tr("Settings", "tak.exportPackage", fallback: "Export iTAK Data Package")
-      /// TAK settings: when the position was last sent
-      public static let lastSent = L10n.tr("Settings", "tak.lastSent", fallback: "Last Sent")
-      /// TAK settings: distance to move before sending a new position
-      public static let minimumMovement = L10n.tr("Settings", "tak.minimumMovement", fallback: "Send When Moved")
-      /// TAK settings: no free channel slot
-      public static let noFreeSlot = L10n.tr("Settings", "tak.noFreeSlot", fallback: "All channel slots on your radio are in use. Remove a channel and try again.")
-      /// TAK settings: data package instructions
-      public static let packageFooter = L10n.tr("Settings", "tak.packageFooter", fallback: "Each phone makes its own package. Save it to Files, then in iTAK go to Settings → Network → Server → Add Server → Upload Server Package.")
-      /// TAK settings: data package section header
-      public static let packageHeader = L10n.tr("Settings", "tak.packageHeader", fallback: "iTAK Setup")
-      /// TAK settings: client used an outdated package
-      public static let packageOutdated = L10n.tr("Settings", "tak.packageOutdated", fallback: "iTAK tried to connect with an old data package. Export a new one and import it in iTAK.")
-      /// TAK settings: position sharing footer
-      public static let positionFooter = L10n.tr("Settings", "tak.positionFooter", fallback: "While the TAK server is on, this phone's GPS position is sent on the team data channel after you move the chosen distance, no more often than the chosen interval. Resending while not moving keeps you from going gray in teammates' iTAK. Shorter intervals and distances use more airtime on the mesh.")
-      /// TAK settings: position sharing section header
-      public static let positionHeader = L10n.tr("Settings", "tak.positionHeader", fallback: "My Position")
-      /// TAK settings: minimum time between position updates
-      public static let positionInterval = L10n.tr("Settings", "tak.positionInterval", fallback: "Send at Most Every")
-      /// TAK settings: server footer
-      public static let serverFooter = L10n.tr("Settings", "tak.serverFooter", fallback: "iTAK connects to this app on your phone. Chat on the iTAK channel, team positions and markers on the iTAKdata channel, SitReps, and MeshCore contacts that share their location all appear in iTAK. Keep this app running in the background while you use iTAK.")
-      /// TAK settings: server on/off
-      public static let serverToggle = L10n.tr("Settings", "tak.serverToggle", fallback: "TAK Server")
-      /// TAK settings: share a channel link. Placeholder is the channel name.
+      /// Team settings: share the channel link. Placeholder is the channel name.
       public static func shareChannel(_ p1: Any) -> String {
-        return L10n.tr("Settings", "tak.shareChannel", String(describing: p1), fallback: "Share %@ Channel")
+        return L10n.tr("Settings", "team.shareChannel", String(describing: p1), fallback: "Share %@ Channel")
       }
-      /// TAK settings: send this phone's position on the data channel
-      public static let sharePosition = L10n.tr("Settings", "tak.sharePosition", fallback: "Share My Position")
-      /// TAK settings: resend an unchanged position
-      public static let stationaryResend = L10n.tr("Settings", "tak.stationaryResend", fallback: "Resend When Not Moving")
-      /// TAK settings: never resend an unchanged position
-      public static let stationaryResendNever = L10n.tr("Settings", "tak.stationaryResendNever", fallback: "Never")
-      /// TAK settings: number of connected TAK apps
-      public static func statusConnected(_ p1: Any) -> String {
-        return L10n.tr("Settings", "tak.statusConnected", String(describing: p1), fallback: "%@ connected")
-      }
-      /// TAK settings: status row label
-      public static let statusLabel = L10n.tr("Settings", "tak.statusLabel", fallback: "Status")
-      /// TAK settings: server starting
-      public static let statusStarting = L10n.tr("Settings", "tak.statusStarting", fallback: "Starting…")
-      /// TAK settings: running, no client connected
-      public static let statusWaiting = L10n.tr("Settings", "tak.statusWaiting", fallback: "Waiting for iTAK")
-      /// TAK settings: screen and row title
-      public static let title = L10n.tr("Settings", "tak.title", fallback: "TAK (iTAK)")
+      /// Team settings: share section footer
+      public static let shareFooter = L10n.tr("Settings", "team.shareFooter", fallback: "Teammates scan this code with their iPhone camera to join, then choose the channel here. Share it only with your team: anyone who has it can read the channel.")
+      /// Team settings: share section header
+      public static let shareHeader = L10n.tr("Settings", "team.shareHeader", fallback: "Invite Teammates")
+      /// Team settings: send this phone's position on the team channel
+      public static let sharePosition = L10n.tr("Settings", "team.sharePosition", fallback: "Share My Position")
+      /// Team settings: resend an unchanged position
+      public static let stationaryResend = L10n.tr("Settings", "team.stationaryResend", fallback: "Resend When Not Moving")
+      /// Team settings: never resend an unchanged position
+      public static let stationaryResendNever = L10n.tr("Settings", "team.stationaryResendNever", fallback: "Never")
+      /// Team settings: screen and row title
+      public static let title = L10n.tr("Settings", "team.title", fallback: "Team Tracking")
     }
     public enum Telemetry {
       /// Toggle label for allowing telemetry requests

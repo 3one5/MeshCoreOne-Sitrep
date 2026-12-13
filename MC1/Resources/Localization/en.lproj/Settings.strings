@@ -2410,95 +2410,85 @@
 "Appearance.Accessibility.Swatch.DualMode" = "%@, light and dark variants";
 "Appearance.Accessibility.Swatch.DarkOnly" = "%@, dark only";
 
-// MARK: - TAK
+// MARK: - Team Tracking
 
-/* TAK settings: screen and row title */
-"tak.title" = "TAK (iTAK)";
+/* Team settings: screen and row title */
+"team.title" = "Team Tracking";
 
+/* Team settings: channel section header */
+"team.channelHeader" = "Team Channel";
 
-/* TAK settings: server on/off */
-"tak.serverToggle" = "TAK Server";
+/* Team settings: team channel picker */
+"team.channelPicker" = "Channel";
 
-/* TAK settings: status row label */
-"tak.statusLabel" = "Status";
+/* Team settings: no team channel chosen */
+"team.channelNone" = "None";
 
-/* TAK settings: server starting */
-"tak.statusStarting" = "Starting…";
+/* Team settings: channel section footer */
+"team.channelFooter" = "Positions are shared on this private channel. Everyone on the team picks the same channel; teammates appear on the map.";
 
-/* TAK settings: running, no client connected */
-"tak.statusWaiting" = "Waiting for iTAK";
+/* Team settings: share section header */
+"team.shareHeader" = "Invite Teammates";
 
-/* TAK settings: number of connected TAK apps */
-"tak.statusConnected" = "%@ connected";
+/* Team settings: caption under the channel QR code. Placeholder is the channel name. */
+"team.scanHint" = "Scan to join %@";
 
-/* TAK settings: server footer */
-"tak.serverFooter" = "iTAK connects to this app on your phone. Chat on the iTAK channel, team positions and markers on the iTAKdata channel, SitReps, and MeshCore contacts that share their location all appear in iTAK. Keep this app running in the background while you use iTAK.";
+/* Team settings: accessibility label for the QR code. Placeholder is the channel name. */
+"team.qrLabel" = "QR code for the %@ channel";
 
-/* TAK settings: data package section header */
-"tak.packageHeader" = "iTAK Setup";
+/* Team settings: share the channel link. Placeholder is the channel name. */
+"team.shareChannel" = "Share %@ Channel";
 
-/* TAK settings: export data package button */
-"tak.exportPackage" = "Export iTAK Data Package";
+/* Team settings: share section footer */
+"team.shareFooter" = "Teammates scan this code with their iPhone camera to join, then choose the channel here. Share it only with your team: anyone who has it can read the channel.";
 
-/* TAK settings: data package instructions */
-"tak.packageFooter" = "Each phone makes its own package. Save it to Files, then in iTAK go to Settings → Network → Server → Add Server → Upload Server Package.";
+/* Team settings: create section header */
+"team.createHeader" = "New Team Channel";
 
-/* TAK settings: client used an outdated package */
-"tak.packageOutdated" = "iTAK tried to connect with an old data package. Export a new one and import it in iTAK.";
+/* Team settings: name field for a new channel */
+"team.newChannelName" = "Channel name";
 
-/* TAK settings: chat channel section header */
-"tak.channelHeader" = "Team Chat Channel";
+/* Team settings: create a new private channel */
+"team.createChannel" = "Create Channel";
 
-/* TAK settings: data channel section header */
-"tak.dataChannelHeader" = "Team Data Channel";
+/* Team settings: shown while the channel is created */
+"team.creating" = "Creating channel on your radio…";
 
-/* TAK settings: create a private team channel. Placeholder is the channel name. */
-"tak.createChannel" = "Create %@ Channel";
+/* Team settings: create section footer */
+"team.createFooter" = "Creates a private channel with a new random key and makes it the team channel. One person creates it and everyone else joins theirs.";
 
-/* TAK settings: chat channel footer before it exists */
-"tak.createChannelFooter" = "iTAK group chat is sent on this private channel as plain text, so teammates can read it in any MeshCore app. One person creates it and everyone else joins theirs.";
+/* Team settings: invalid channel name */
+"team.invalidName" = "Enter a name. Team channels are private, so the name can't start with #.";
 
-/* TAK settings: data channel footer before it exists */
-"tak.createDataChannelFooter" = "Positions and markers are sent on this private channel in a compact format, keeping chat clear. One person creates it and everyone else joins theirs.";
+/* Team settings: channel name in use. Placeholder is the name. */
+"team.nameTaken" = "A channel named %@ already exists. Choose it above, or pick another name.";
 
-/* TAK settings: footer once a channel exists */
-"tak.channelFooter" = "Teammates scan this code with their iPhone camera to join, or you can send them the link. Share it only with your team: anyone who has it can read the channel.";
+/* Team settings: no free channel slot */
+"team.noFreeSlot" = "All channel slots on your radio are in use. Remove a channel and try again.";
 
-/* TAK settings: caption under a channel QR code. Placeholder is the channel name. */
-"tak.channelScanHint" = "Scan to join %@";
+/* Team settings: position section header */
+"team.positionHeader" = "My Position";
 
-/* TAK settings: accessibility label for a QR code. Placeholder is the channel name. */
-"tak.channelQRLabel" = "QR code for the %@ channel";
+/* Team settings: send this phone's position on the team channel */
+"team.sharePosition" = "Share My Position";
 
-/* TAK settings: share a channel link. Placeholder is the channel name. */
-"tak.shareChannel" = "Share %@ Channel";
+/* Team settings: distance to move before sending a new position */
+"team.minimumMovement" = "Send When Moved";
 
-/* TAK settings: no free channel slot */
-"tak.noFreeSlot" = "All channel slots on your radio are in use. Remove a channel and try again.";
+/* Team settings: minimum time between position updates */
+"team.positionInterval" = "Send at Most Every";
 
-/* TAK settings: position sharing section header */
-"tak.positionHeader" = "My Position";
+/* Team settings: resend an unchanged position */
+"team.stationaryResend" = "Resend When Not Moving";
 
-/* TAK settings: send this phone's position on the data channel */
-"tak.sharePosition" = "Share My Position";
+/* Team settings: never resend an unchanged position */
+"team.stationaryResendNever" = "Never";
 
-/* TAK settings: minimum time between position updates */
-"tak.positionInterval" = "Send at Most Every";
+/* Team settings: when the position was last sent */
+"team.lastSent" = "Last Sent";
 
-/* TAK settings: distance to move before sending a new position */
-"tak.minimumMovement" = "Send When Moved";
+/* Team settings: position footer with no channel */
+"team.positionNeedsChannel" = "Choose or create a team channel to start sharing your position.";
 
-/* TAK settings: resend an unchanged position */
-"tak.stationaryResend" = "Resend When Not Moving";
-
-/* TAK settings: never resend an unchanged position */
-"tak.stationaryResendNever" = "Never";
-
-/* TAK settings: when the position was last sent */
-"tak.lastSent" = "Last Sent";
-
-/* TAK settings: position sharing footer */
-"tak.positionFooter" = "While the TAK server is on, this phone's GPS position is sent on the team data channel after you move the chosen distance, no more often than the chosen interval. Resending while not moving keeps you from going gray in teammates' iTAK. Shorter intervals and distances use more airtime on the mesh.";
-
-/* TAK settings: shown while a team channel is being created */
-"tak.creatingChannel" = "Creating channel on your radio…";
+/* Team settings: position section footer */
+"team.positionFooter" = "Your phone's GPS position is sent on the team channel after you move the chosen distance, no more often than the chosen interval. Resending while not moving keeps you from fading on teammates' maps. Shorter settings use more airtime. While sharing, the app keeps using location in the background.";

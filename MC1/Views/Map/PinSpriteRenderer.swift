@@ -283,6 +283,12 @@ enum PinSpriteRenderer {
                iconName: "house.fill", text: nil, ringColor: nil, renderStyle: .standard),
     SpriteSpec(name: "pin-sitrep-checkin-red", circleColor: .systemRed,
                iconName: "house.fill", text: nil, ringColor: nil, renderStyle: .standard),
+
+    // Teammates from the team channel: blue while current, gray once stale.
+    SpriteSpec(name: "pin-team-member", circleColor: .systemBlue,
+               iconName: "person.fill", text: nil, ringColor: nil, renderStyle: .standard),
+    SpriteSpec(name: "pin-team-member-stale", circleColor: .systemGray2,
+               iconName: "person.fill", text: nil, ringColor: nil, renderStyle: .standard),
   ]
 
   // MARK: - Rendering

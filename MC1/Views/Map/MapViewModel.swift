@@ -36,6 +36,9 @@ final class MapViewModel {
   /// Grid-square outlines for `sitRepItems`.
   private(set) var sitRepLines: [MapLine] = []
 
+  /// Teammates' latest positions from the team channel.
+  private(set) var teamMembers: [TeamMemberMapItem] = []
+
   /// Loading state
   var isLoading = false
 
@@ -60,6 +63,7 @@ final class MapViewModel {
   private var sitRepChannelFilter: @MainActor (ChannelDTO) -> Bool = {
     SitRep.isSitRepChannel(name: $0.name)
   }
+  private var teamChannelFilter: @MainActor (ChannelDTO) -> Bool = { _ in false }
 
   private var dataStore: PersistenceStore? {
     dataStoreProvider()
@@ -105,13 +109,17 @@ final class MapViewModel {
     dataStore: @escaping @MainActor () -> PersistenceStore?,
     radioID: @escaping @MainActor () -> UUID?,
     localNodeName: @escaping @MainActor () -> String? = { nil },
-    sitRepChannels: (@MainActor (ChannelDTO) -> Bool)? = nil
+    sitRepChannels: (@MainActor (ChannelDTO) -> Bool)? = nil,
+    teamChannel: (@MainActor (ChannelDTO) -> Bool)? = nil
   ) {
     dataStoreProvider = dataStore
     radioIDProvider = radioID
     localNodeNameProvider = localNodeName
     if let sitRepChannels {
       sitRepChannelFilter = sitRepChannels
+    }
+    if let teamChannel {
+      teamChannelFilter = teamChannel
     }
   }
 
@@ -170,7 +178,7 @@ final class MapViewModel {
       hasCompletedInitialLoad = true
       currentFilter = pendingFilter
       rebuildDisplayPins()
-      await loadSitReps()
+      await loadOverlays()
     } catch {
       guard generation == loadGeneration else { return }
       currentFilter = pendingFilter
@@ -242,6 +250,7 @@ final class MapViewModel {
     hasCompletedInitialLoad = false
     sitRepItems = []
     sitRepLines = []
+    teamMembers = []
     rebuildMapPoints()
   }
 
@@ -317,6 +326,8 @@ final class MapViewModel {
       )
     }
     points += sitRepItems.map(\.mapPoint)
+    let currentDate = now()
+    points += teamMembers.map { $0.mapPoint(now: currentDate) }
     if let focusedPin {
       points.append(focusedPin)
     }
@@ -330,6 +341,10 @@ final class MapViewModel {
 
   func contact(forPointID id: UUID) -> ContactDTO? {
     visibleContacts.first { $0.id == id }
+  }
+
+  func teamMember(forPointID id: UUID) -> TeamMemberMapItem? {
+    teamMembers.first { $0.id == id }
   }
 
   func sitRep(forPointID id: UUID) -> SitRepMapItem? {
@@ -378,6 +393,52 @@ final class MapViewModel {
     } catch {
       // Keep the reports already shown; the next message or refresh retries.
     }
+  }
+
+  /// Reloads everything drawn from channel messages: SitReps and teammates.
+  func loadOverlays() async {
+    await loadSitReps()
+    await loadTeamMembers()
+  }
+
+  /// Newest team-channel messages scanned for positions.
+  private static let teamMessageLimit = 300
+  private var teamGeneration = 0
+
+  /// Reloads teammates' positions from the team channel.
+  func loadTeamMembers() async {
+    teamGeneration += 1
+    let generation = teamGeneration
+    guard let dataStore, let radioID else {
+      applyTeamMembers([])
+      return
+    }
+    do {
+      let channels = try await dataStore.fetchChannels(radioID: radioID).filter { teamChannelFilter($0) }
+      guard generation == teamGeneration else { return }
+      var messages: [MessageDTO] = []
+      for channel in channels {
+        messages += try await dataStore.fetchMessages(
+          radioID: radioID, channelIndex: channel.index, limit: Self.teamMessageLimit, offset: 0
+        )
+        guard generation == teamGeneration else { return }
+      }
+      applyTeamMembers(TeamMemberMapItem.items(from: messages, now: now()))
+    } catch {
+      // Keep the teammates already shown; the next message or refresh retries.
+    }
+  }
+
+  /// Re-evaluates which teammates are stale, as time passes without new messages.
+  func refreshTeamStaleness() {
+    guard !teamMembers.isEmpty else { return }
+    rebuildMapPoints()
+  }
+
+  private func applyTeamMembers(_ items: [TeamMemberMapItem]) {
+    guard items != teamMembers else { return }
+    teamMembers = items
+    rebuildMapPoints()
   }
 
   private func applySitRepItems(_ items: [SitRepMapItem]) {

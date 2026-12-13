@@ -74,11 +74,12 @@ In Xcode: Product → Test (⌘U), or just the new tests:
 - **Format core** (`MC1Services/Sources/MC1Services/SitRep/`): MCForm definitions, parser and
   encoder, datecodes and Maidenhead grids, with tests in `MC1ServicesTests/SitRepTests.swift`.
 
-- **TAK server for iTAK** (`MC1TAK/`, `MC1/State/TAKCoordinator.swift`, `TAKMeshCodec.swift`,
-  `MC1/Views/Settings/TAKSettingsView.swift`): Settings → TAK (iTAK). A local TAK
-  server that iTAK connects to via an exported data package. Two private team channels:
-  `iTAK` mirrors TAK group chat as plain text; `iTAKdata` carries phone GPS positions
-  (`P1 lat lon …`) and TAK markers (`M1 lat lon type name`). SitReps and MeshCore contacts that
-  share a location also appear in iTAK.
+- **Team tracking** (`MC1/State/TeamTracker.swift`, `TeamPositionCodec.swift`,
+  `MC1/Views/Settings/TeamTrackingSettingsView.swift`, `MC1/Views/Map/Team/`):
+  Settings → Team Tracking. Pick or create a private team channel and share its QR code.
+  This phone's GPS position goes out on it as `P1 lat lon …` lines after moving the chosen
+  distance, no more often than the chosen interval, with an optional resend while still.
+  Teammates appear on the map (gray after 15 minutes, gone after a day). The earlier iTAK
+  bridge lives on the `feature/itak` branch.
 
 After pulling changes that add files, run `xcodegen generate` again so Xcode sees them.

@@ -24,6 +24,7 @@ struct MapContentView: View {
 
   @State private var selectedDroppedPin: DroppedPinSelection?
   @State private var selectedSitRep: SitRepMapItem?
+  @State private var selectedTeamMember: TeamMemberMapItem?
 
   var body: some View {
     MC1MapView(
@@ -47,7 +48,13 @@ struct MapContentView: View {
         } else if let sitRep = viewModel.sitRep(forPointID: point.id) {
           selectedCallout = nil
           selectedDroppedPin = nil
+          selectedTeamMember = nil
           selectedSitRep = sitRep
+        } else if let member = viewModel.teamMember(forPointID: point.id) {
+          selectedCallout = nil
+          selectedDroppedPin = nil
+          selectedSitRep = nil
+          selectedTeamMember = member
         } else if let contact = viewModel.contact(forPointID: point.id) {
           selectedDroppedPin = nil
           selectedCallout = .contact(contact)
@@ -63,15 +70,17 @@ struct MapContentView: View {
         selectedCallout = nil
         selectedDroppedPin = nil
         selectedSitRep = nil
+        selectedTeamMember = nil
         selectedPointScreenPosition = nil
       },
       onCameraRegionChange: { region in
         viewModel.cameraRegion = region
         onPersistCamera(region)
-        if selectedCallout != nil || selectedDroppedPin != nil || selectedSitRep != nil {
+        if selectedCallout != nil || selectedDroppedPin != nil || selectedSitRep != nil || selectedTeamMember != nil {
           selectedCallout = nil
           selectedDroppedPin = nil
           selectedSitRep = nil
+          selectedTeamMember = nil
           selectedPointScreenPosition = nil
         }
       },
@@ -127,6 +136,17 @@ struct MapContentView: View {
       arrowEdge: .bottom
     ) { item in
       SitRepCalloutContent(item: item)
+        .presentationCompactAdaptation(.popover)
+    }
+    .popover(
+      item: $selectedTeamMember,
+      attachmentAnchor: .rect(.rect(CGRect(
+        origin: selectedPointScreenPosition ?? .zero,
+        size: CGSize(width: 1, height: 1)
+      ))),
+      arrowEdge: .bottom
+    ) { item in
+      TeamMemberCalloutContent(item: item)
         .presentationCompactAdaptation(.popover)
     }
     .overlay {

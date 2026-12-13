@@ -113,7 +113,7 @@ struct MapView: View {
         if newPhase == .active {
           viewModel.refreshTimeWindow()
           // Drops reports that expired while the app was in the background.
-          Task { await viewModel.loadSitReps() }
+          Task { await viewModel.loadOverlays() }
         }
       }
       .onChange(of: appState.contactsVersion) { _, _ in
@@ -121,13 +121,24 @@ struct MapView: View {
         MapFilterPreferences.ensureMigrated(raw: &mapFilterRaw, host: .mainMap)
         viewModel.scheduleCoalescedReload(filter: mapFilter)
       }
+      .onChange(of: TeamTracker.shared.channelName) { _, _ in
+        // A different team channel was chosen.
+        Task { await viewModel.loadTeamMembers() }
+      }
+      .task {
+        // Fade teammates whose positions go stale while nothing new arrives.
+        while !Task.isCancelled {
+          try? await Task.sleep(for: .seconds(60))
+          viewModel.refreshTeamStaleness()
+        }
+      }
       .onChange(of: SitRepChannelSettings.shared.overrides) { _, _ in
         // A channel was added to or removed from the SitRep channels.
-        Task { await viewModel.loadSitReps() }
+        Task { await viewModel.loadOverlays() }
       }
       .onChange(of: appState.conversationsVersion) { _, _ in
         // New channel messages may carry SitRep reports.
-        Task { await viewModel.loadSitReps() }
+        Task { await viewModel.loadOverlays() }
       }
       .onChange(of: appState.servicesVersion) { _, _ in
         configureViewModel()
@@ -177,7 +188,8 @@ struct MapView: View {
       dataStore: { [appState] in appState.offlineDataStore },
       radioID: { [appState] in appState.currentRadioID },
       localNodeName: { [appState] in appState.localNodeName },
-      sitRepChannels: { SitRepChannelSettings.shared.isEnabled($0) }
+      sitRepChannels: { SitRepChannelSettings.shared.isEnabled($0) },
+      teamChannel: { TeamTracker.shared.isTeamChannel($0) }
     )
   }
 

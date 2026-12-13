@@ -339,3 +339,17 @@
 
 /* SitRep map callout: channel the report arrived on */
 "sitrep.callout.channel" = "Channel";
+
+// MARK: - Team
+
+/* Team map callout: time of the last position */
+"team.callout.updated" = "Updated";
+
+/* Team map callout: altitude row */
+"team.callout.altitude" = "Altitude";
+
+/* Team map callout: speed and heading row */
+"team.callout.speed" = "Speed";
+
+/* Team map callout: coordinates row */
+"team.callout.location" = "Location";

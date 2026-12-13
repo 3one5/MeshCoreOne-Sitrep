@@ -134,8 +134,8 @@ struct SettingsListContent: View {
         TintedLabel(L10n.Settings.Maps.title, systemImage: "map.fill")
       }
 
-      SettingsDetailRow(detail: .tak) {
-        TintedLabel(L10n.Settings.Tak.title, systemImage: "scope")
+      SettingsDetailRow(detail: .teamTracking) {
+        TintedLabel(L10n.Settings.Team.title, systemImage: "person.2.wave.2.fill")
       }
 
       SettingsDetailRow(detail: .backup) {

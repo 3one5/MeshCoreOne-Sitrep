@@ -1574,10 +1574,10 @@ private func fireNextRetransmit(
     clock.sleeperCount == 1 && (clock.nextSleepDuration ?? .seconds(commandTimeout)) < .seconds(commandTimeout)
   }
   clock.advanceToNextSleep()
-  try await waitUntil("request should retransmit") {
-    await transport.sentData.count >= minimumSentCount
+  try await waitUntil("request should retransmit and keep overall budget parked") {
+    let sent = await transport.sentData.count >= minimumSentCount
+    return sent && clock.sleeperCount >= 1
   }
-  try #require(clock.sleeperCount >= 1, "overall budget should stay parked after one retransmit")
 }
 
 private func acknowledgeChannelFrames(

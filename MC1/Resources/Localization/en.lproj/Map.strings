@@ -319,3 +319,20 @@
 
 /* Location: MapPreviewFragmentView.swift - Purpose: Accessibility label for the retry control shown on the failed-thumbnail fallback */
 "map.preview.retryButton.accessibilityLabel" = "Retry loading map thumbnail";
+
+// MARK: - SitRep
+
+/* SitRep map callout: grid square row */
+"sitrep.callout.grid" = "Grid";
+
+/* SitRep map callout: sender row */
+"sitrep.callout.from" = "From";
+
+/* SitRep map callout: reported time row */
+"sitrep.callout.reported" = "Reported";
+
+/* SitRep map callout: expiry row */
+"sitrep.callout.expires" = "Expires";
+
+/* SitRep map callout: report never expires */
+"sitrep.callout.never" = "Never";

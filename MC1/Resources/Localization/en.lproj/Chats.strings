@@ -1432,3 +1432,68 @@
 
 /* Location: UnifiedMessageBubble.swift - Format string for unverified nickname display - %@ is the nickname */
 "chats.message.sender.unverifiedNicknameFormat" = "(%@)";
+
+// MARK: - SitRep
+
+/* SitRep composer: sheet title */
+"sitrep.composer.title" = "New SitRep";
+
+/* SitRep composer: toolbar button in the #sitrep channel */
+"sitrep.composer.newButton" = "New SitRep";
+
+/* SitRep composer: report type picker */
+"sitrep.composer.reportType" = "Report type";
+
+/* SitRep composer: F!309 map pin report type */
+"sitrep.composer.typeMapPin" = "Map Pin";
+
+/* SitRep composer: F!104 basic check-in report type */
+"sitrep.composer.typeCheckIn" = "Check-in";
+
+/* SitRep composer: location section header */
+"sitrep.composer.locationHeader" = "Location";
+
+/* SitRep composer: grid square text field */
+"sitrep.composer.locationGrid" = "Grid square";
+
+/* SitRep composer: fill the grid from GPS */
+"sitrep.composer.locationUseMyLocation" = "Use My Location";
+
+/* SitRep composer: grid precision picker */
+"sitrep.composer.locationPrecisionTitle" = "Precision";
+
+/* SitRep composer: 4-character grid */
+"sitrep.composer.locationPrecision4" = "Area · 4 characters (~170 × 110 km)";
+
+/* SitRep composer: 6-character grid */
+"sitrep.composer.locationPrecision6" = "Neighborhood · 6 characters (~7 × 5 km)";
+
+/* SitRep composer: 8-character grid */
+"sitrep.composer.locationPrecision8" = "Street · 8 characters (~700 × 450 m)";
+
+/* SitRep composer: location footer */
+"sitrep.composer.locationFooter" = "Reports are placed by Maidenhead grid square, like SitRepMapper. Fewer characters share less about exactly where you are.";
+
+/* SitRep composer: invalid grid */
+"sitrep.composer.locationInvalid" = "Enter a 4, 6, 8 or 10 character grid square, like DM79 or DM79MR.";
+
+/* SitRep composer: location error */
+"sitrep.composer.locationFailed" = "Couldn't get your location. Enter a grid square instead.";
+
+/* SitRep composer: questions section header */
+"sitrep.composer.detailsHeader" = "Details";
+
+/* SitRep composer: preview section header */
+"sitrep.composer.previewHeader" = "Message preview";
+
+/* SitRep composer: preview footer. First placeholder is the character count, second the channel name. */
+"sitrep.composer.previewFooter" = "%@ characters, sent to %@ in the SitRepMapper (MCForms) format.";
+
+/* SitRep composer: send button */
+"sitrep.composer.send" = "Send";
+
+/* SitRep composer: cancel button */
+"sitrep.composer.cancel" = "Cancel";
+
+/* SitRep composer: send failure */
+"sitrep.composer.sendFailed" = "Couldn't send the report. Check that your radio is connected and try again.";

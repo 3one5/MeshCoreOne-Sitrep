@@ -35,6 +35,16 @@ struct MapPoint: Identifiable, Equatable {
     case repeaterDotSelected
     /// This radio on the Live Map: a center-anchored cyan dot, no teardrop.
     case radioDot
+    /// SitRep F!309 map pins, colored by reported severity.
+    case sitrepMinor
+    case sitrepModerate
+    case sitrepSevere
+    case sitrepMajor
+    case sitrepUnknown
+    /// SitRep F!104 check-ins, colored by the station's reported status.
+    case sitrepCheckInGreen
+    case sitrepCheckInYellow
+    case sitrepCheckInRed
 
     var isCenterAnchored: Bool {
       switch self {

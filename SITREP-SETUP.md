@@ -58,3 +58,17 @@ In Xcode: Product → Test (⌘U), or just the new tests:
   the most detail that fits the map provider's 3,000-tile limit (zoom 11 for most US states,
   ~25–70 MB). State boxes come from Natural Earth admin-1 boundaries; see
   `MC1/Services/StateMapAreas.swift`.
+- **#sitrep channel** (`MC1/State/AppState+SitRepChannel.swift`): after connecting, the app
+  joins the public `#sitrep` hashtag channel in the first free slot, once per radio. Leaving
+  the channel afterwards is respected. The name lives in `SitRep.channelName`.
+- **SitRep composer** (`MC1/Views/Chats/SitRep/`): in the #sitrep chat, the clipboard button
+  builds an F!309 Map Pin or F!104 Check-in from pickers, fills the grid square from GPS and
+  sends it in the SitRepMapper/JS8Spotter MCForms format, e.g.
+  `F!309 153422 DS[GRASS FIRE] GR[DM79MR] #LLRP`.
+- **SitReps on the map** (`MC1/Views/Map/SitRep/`): reports in #sitrep appear as pins with a
+  dashed grid-square outline, colored by severity (map pins) or status (check-ins). Tap for
+  details. Expired reports drop off; a station's newer report replaces its older one.
+- **Format core** (`MC1Services/Sources/MC1Services/SitRep/`): MCForm definitions, parser and
+  encoder, datecodes and Maidenhead grids, with tests in `MC1ServicesTests/SitRepTests.swift`.
+
+After pulling changes that add files, run `xcodegen generate` again so Xcode sees them.

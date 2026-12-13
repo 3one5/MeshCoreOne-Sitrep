@@ -30,6 +30,12 @@ final class MapViewModel {
   /// survives contact refreshes. Exactly one exists at a time (single-pin invariant).
   private(set) var focusedPin: MapPoint?
 
+  /// SitRep reports from the #sitrep channel that have not expired, newest first.
+  private(set) var sitRepItems: [SitRepMapItem] = []
+
+  /// Grid-square outlines for `sitRepItems`.
+  private(set) var sitRepLines: [MapLine] = []
+
   /// Loading state
   var isLoading = false
 
@@ -50,6 +56,7 @@ final class MapViewModel {
 
   private var dataStoreProvider: @MainActor () -> PersistenceStore? = { nil }
   private var radioIDProvider: @MainActor () -> UUID? = { nil }
+  private var localNodeNameProvider: @MainActor () -> String? = { nil }
 
   private var dataStore: PersistenceStore? {
     dataStoreProvider()
@@ -93,10 +100,12 @@ final class MapViewModel {
   /// Configure with the data store and radio this view model uses; a provider returning nil mirrors a disconnected state.
   func configure(
     dataStore: @escaping @MainActor () -> PersistenceStore?,
-    radioID: @escaping @MainActor () -> UUID?
+    radioID: @escaping @MainActor () -> UUID?,
+    localNodeName: @escaping @MainActor () -> String? = { nil }
   ) {
     dataStoreProvider = dataStore
     radioIDProvider = radioID
+    localNodeNameProvider = localNodeName
   }
 
   // MARK: - Load Map Data
@@ -154,6 +163,7 @@ final class MapViewModel {
       hasCompletedInitialLoad = true
       currentFilter = pendingFilter
       rebuildDisplayPins()
+      await loadSitReps()
     } catch {
       guard generation == loadGeneration else { return }
       currentFilter = pendingFilter
@@ -223,6 +233,8 @@ final class MapViewModel {
     visibleContacts = []
     visibleDiscovered = []
     hasCompletedInitialLoad = false
+    sitRepItems = []
+    sitRepLines = []
     rebuildMapPoints()
   }
 
@@ -297,6 +309,7 @@ final class MapViewModel {
         badgeText: nil
       )
     }
+    points += sitRepItems.map(\.mapPoint)
     if let focusedPin {
       points.append(focusedPin)
     }
@@ -312,8 +325,53 @@ final class MapViewModel {
     visibleContacts.first { $0.id == id }
   }
 
+  func sitRep(forPointID id: UUID) -> SitRepMapItem? {
+    sitRepItems.first { $0.id == id }
+  }
+
   func discovered(forPointID id: UUID) -> DiscoveredNodeDTO? {
     visibleDiscovered.first { $0.id == id }
+  }
+
+  // MARK: - SitReps
+
+  /// Newest messages scanned for reports; older ones have almost always expired.
+  private static let sitRepMessageLimit = 500
+  private var sitRepGeneration = 0
+
+  /// Reloads reports from the #sitrep channel. Cheap enough to run on every new message.
+  func loadSitReps() async {
+    sitRepGeneration += 1
+    let generation = sitRepGeneration
+    guard let dataStore, let radioID else {
+      applySitRepItems([])
+      return
+    }
+    do {
+      let channels = try await dataStore.fetchChannels(radioID: radioID)
+      guard generation == sitRepGeneration else { return }
+      guard let channel = channels.first(where: { SitRep.isSitRepChannel(name: $0.name) }) else {
+        applySitRepItems([])
+        return
+      }
+      let messages = try await dataStore.fetchMessages(
+        radioID: radioID,
+        channelIndex: channel.index,
+        limit: Self.sitRepMessageLimit,
+        offset: 0
+      )
+      guard generation == sitRepGeneration else { return }
+      applySitRepItems(SitRepMapItem.items(from: messages, localNodeName: localNodeNameProvider(), now: now()))
+    } catch {
+      // Keep the reports already shown; the next message or refresh retries.
+    }
+  }
+
+  private func applySitRepItems(_ items: [SitRepMapItem]) {
+    guard items != sitRepItems else { return }
+    sitRepItems = items
+    sitRepLines = items.map(\.areaOutline)
+    rebuildMapPoints()
   }
 
   // MARK: - Map Interaction

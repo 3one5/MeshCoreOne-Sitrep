@@ -647,6 +647,8 @@ final class AppState {
     connectionManager.onDeviceSynced = { [weak self] snapshot, hasCleanRecipientData in
       guard let self, connectionManager.isCurrent(snapshot) else { return }
       await handleDeviceSynced(hasCleanRecipientData: hasCleanRecipientData)
+      guard connectionManager.isCurrent(snapshot) else { return }
+      await ensureSitRepChannelJoined(services: snapshot.services, device: snapshot.device)
     }
 
     connectionManager.onResyncFailed = { [weak self] snapshot in

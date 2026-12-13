@@ -34,6 +34,7 @@ enum MapLayerID {
   static let lineLocationTrailCasing = "line-location-trail-casing"
   static let lineLiveTrailSolid = "line-live-trail-solid"
   static let lineLiveTrailDashed = "line-live-trail-dashed"
+  static let lineSitrepArea = "line-sitrep-area"
   static let satelliteLayer = "satellite-layer"
   static let topoLayer = "topo-layer"
 
@@ -47,6 +48,7 @@ enum MapLayerID {
     lineLocationTrail,
     lineLiveTrailSolid,
     lineLiveTrailDashed,
+    lineSitrepArea,
   ]
 }
 
@@ -386,6 +388,16 @@ extension MC1MapView.Coordinator {
     liveTrailDashed.lineJoin = roundJoin
     liveTrailDashed.lineCap = roundCap
     style.addLayer(liveTrailDashed)
+
+    // SitRep grid squares: a dashed outline in the report's color.
+    let sitrepArea = MLNLineStyleLayer(identifier: MapLayerID.lineSitrepArea, source: source)
+    sitrepArea.predicate = NSPredicate(format: "lineStyle == %@", MapLine.LineStyle.sitrepArea.rawValue)
+    sitrepArea.lineColor = liveTrailColor
+    sitrepArea.lineOpacity = liveTrailOpacity
+    sitrepArea.lineWidth = NSExpression(forConstantValue: 2.5)
+    sitrepArea.lineDashPattern = NSExpression(forConstantValue: [3, 2])
+    sitrepArea.lineJoin = roundJoin
+    style.addLayer(sitrepArea)
   }
 
   private static let defaultLineColorHex = "#8E8E93"
@@ -562,6 +574,14 @@ extension MC1MapView.Coordinator {
     case .repeaterDotSelected: PinSpriteRenderer.selectedRepeaterDotSpriteName
     case .radioDot: PinSpriteRenderer.radioDotSpriteName
     case .badge: "pin-badge"
+    case .sitrepMinor: "pin-sitrep-minor"
+    case .sitrepModerate: "pin-sitrep-moderate"
+    case .sitrepSevere: "pin-sitrep-severe"
+    case .sitrepMajor: "pin-sitrep-major"
+    case .sitrepUnknown: "pin-sitrep-unknown"
+    case .sitrepCheckInGreen: "pin-sitrep-checkin-green"
+    case .sitrepCheckInYellow: "pin-sitrep-checkin-yellow"
+    case .sitrepCheckInRed: "pin-sitrep-checkin-red"
     }
   }
 }

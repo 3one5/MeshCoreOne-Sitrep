@@ -23,11 +23,12 @@ struct MapContentView: View {
   let onPersistCamera: (MKCoordinateRegion) -> Void
 
   @State private var selectedDroppedPin: DroppedPinSelection?
+  @State private var selectedSitRep: SitRepMapItem?
 
   var body: some View {
     MC1MapView(
       points: viewModel.mapPoints,
-      lines: [],
+      lines: viewModel.sitRepLines,
       mapStyle: mapStyleSelection,
       isOffline: !appState.offlineMapService.isNetworkAvailable,
       showLabels: showLabels,
@@ -41,7 +42,12 @@ struct MapContentView: View {
       onPointTap: { point, screenPosition in
         if point.pinStyle == .droppedPin {
           selectedCallout = nil
+          selectedSitRep = nil
           selectedDroppedPin = DroppedPinSelection(coordinate: point.coordinate)
+        } else if let sitRep = viewModel.sitRep(forPointID: point.id) {
+          selectedCallout = nil
+          selectedDroppedPin = nil
+          selectedSitRep = sitRep
         } else if let contact = viewModel.contact(forPointID: point.id) {
           selectedDroppedPin = nil
           selectedCallout = .contact(contact)
@@ -56,14 +62,16 @@ struct MapContentView: View {
       onMapTap: { _ in
         selectedCallout = nil
         selectedDroppedPin = nil
+        selectedSitRep = nil
         selectedPointScreenPosition = nil
       },
       onCameraRegionChange: { region in
         viewModel.cameraRegion = region
         onPersistCamera(region)
-        if selectedCallout != nil || selectedDroppedPin != nil {
+        if selectedCallout != nil || selectedDroppedPin != nil || selectedSitRep != nil {
           selectedCallout = nil
           selectedDroppedPin = nil
+          selectedSitRep = nil
           selectedPointScreenPosition = nil
         }
       },
@@ -109,6 +117,17 @@ struct MapContentView: View {
         selectedDroppedPin = nil
       }
       .presentationCompactAdaptation(.popover)
+    }
+    .popover(
+      item: $selectedSitRep,
+      attachmentAnchor: .rect(.rect(CGRect(
+        origin: selectedPointScreenPosition ?? .zero,
+        size: CGSize(width: 1, height: 1)
+      ))),
+      arrowEdge: .bottom
+    ) { item in
+      SitRepCalloutContent(item: item)
+        .presentationCompactAdaptation(.popover)
     }
     .overlay {
       if !isStyleLoaded {

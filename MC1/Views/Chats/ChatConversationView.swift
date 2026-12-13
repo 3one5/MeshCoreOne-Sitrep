@@ -47,6 +47,7 @@ struct ChatConversationView: View {
   @State private var translationConfiguration: TranslationSession.Configuration?
   @State private var systemTranslationText = ""
   @State private var showSystemTranslation = false
+  @State private var showingSitRepComposer = false
 
   // MARK: - Other State
 
@@ -144,6 +145,12 @@ struct ChatConversationView: View {
 
   // MARK: - Body
 
+  /// The public #sitrep channel gets a SitRep composer button.
+  private var isSitRepChannel: Bool {
+    guard case let .channel(channel) = conversationType else { return false }
+    return SitRep.isSitRepChannel(name: channel.name)
+  }
+
   @ViewBuilder
   private var titleAvatar: some View {
     switch conversationType {
@@ -222,6 +229,20 @@ struct ChatConversationView: View {
             showInfo()
           }
         }
+      }
+      if isSitRepChannel {
+        ToolbarItem(placement: .primaryAction) {
+          Button(L10n.Chats.Sitrep.Composer.newButton, systemImage: "list.bullet.clipboard") {
+            showingSitRepComposer = true
+          }
+        }
+      }
+    }
+    .sheet(isPresented: $showingSitRepComposer) {
+      SitRepComposerSheet { text in
+        let sent = await chatViewModel.sendChannelMessage(text: text)
+        if sent { scrollToBottomRequest += 1 }
+        return sent
       }
     }
     // Info sheet — type-specific

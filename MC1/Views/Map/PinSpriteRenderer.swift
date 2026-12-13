@@ -265,6 +265,24 @@ enum PinSpriteRenderer {
     // dots are rendered separately per bucket in renderAll (theme-specific palette).
     SpriteSpec(name: "pin-location-latest", circleColor: locationHeroColor,
                iconName: nil, text: nil, ringColor: nil, renderStyle: .standard, centerDot: true),
+
+    // SitRep F!309 map pins by severity, and F!104 check-ins by station status.
+    SpriteSpec(name: "pin-sitrep-minor", circleColor: .systemYellow,
+               iconName: "exclamationmark.triangle.fill", text: nil, ringColor: nil, renderStyle: .standard),
+    SpriteSpec(name: "pin-sitrep-moderate", circleColor: .systemOrange,
+               iconName: "exclamationmark.triangle.fill", text: nil, ringColor: nil, renderStyle: .standard),
+    SpriteSpec(name: "pin-sitrep-severe", circleColor: .systemRed,
+               iconName: "exclamationmark.triangle.fill", text: nil, ringColor: nil, renderStyle: .standard),
+    SpriteSpec(name: "pin-sitrep-major", circleColor: .systemPurple,
+               iconName: "exclamationmark.octagon.fill", text: nil, ringColor: nil, renderStyle: .standard),
+    SpriteSpec(name: "pin-sitrep-unknown", circleColor: .systemGray,
+               iconName: "questionmark", text: nil, ringColor: nil, renderStyle: .standard),
+    SpriteSpec(name: "pin-sitrep-checkin-green", circleColor: .systemGreen,
+               iconName: "house.fill", text: nil, ringColor: nil, renderStyle: .standard),
+    SpriteSpec(name: "pin-sitrep-checkin-yellow", circleColor: .systemYellow,
+               iconName: "house.fill", text: nil, ringColor: nil, renderStyle: .standard),
+    SpriteSpec(name: "pin-sitrep-checkin-red", circleColor: .systemRed,
+               iconName: "house.fill", text: nil, ringColor: nil, renderStyle: .standard),
   ]
 
   // MARK: - Rendering

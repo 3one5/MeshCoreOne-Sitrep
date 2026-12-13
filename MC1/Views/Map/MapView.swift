@@ -112,12 +112,18 @@ struct MapView: View {
       .onChange(of: scenePhase) { _, newPhase in
         if newPhase == .active {
           viewModel.refreshTimeWindow()
+          // Drops reports that expired while the app was in the background.
+          Task { await viewModel.loadSitReps() }
         }
       }
       .onChange(of: appState.contactsVersion) { _, _ in
         // contactsVersion also bumps after backup import; re-migrate while the tab is mounted.
         MapFilterPreferences.ensureMigrated(raw: &mapFilterRaw, host: .mainMap)
         viewModel.scheduleCoalescedReload(filter: mapFilter)
+      }
+      .onChange(of: appState.conversationsVersion) { _, _ in
+        // New channel messages may carry SitRep reports.
+        Task { await viewModel.loadSitReps() }
       }
       .onChange(of: appState.servicesVersion) { _, _ in
         configureViewModel()
@@ -165,7 +171,8 @@ struct MapView: View {
   private func configureViewModel() {
     viewModel.configure(
       dataStore: { [appState] in appState.offlineDataStore },
-      radioID: { [appState] in appState.currentRadioID }
+      radioID: { [appState] in appState.currentRadioID },
+      localNodeName: { [appState] in appState.localNodeName }
     )
   }
 

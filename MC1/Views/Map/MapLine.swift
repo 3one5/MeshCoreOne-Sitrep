@@ -21,6 +21,8 @@ struct MapLine: Identifiable, Equatable {
     case locationTrail
     case liveTrailSolid
     case liveTrailDashed
+    /// Dashed outline of a SitRep report's grid square, colored per line.
+    case sitrepArea
   }
 
   static func == (lhs: MapLine, rhs: MapLine) -> Bool {

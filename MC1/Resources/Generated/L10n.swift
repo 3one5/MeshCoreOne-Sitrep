@@ -11,6 +11,54 @@ import Foundation
 // swiftlint:disable nesting type_body_length type_name vertical_whitespace_opening_braces
 public enum L10n {
   public enum Chats {
+    public enum Sitrep {
+      public enum Composer {
+        /// SitRep composer: cancel button
+        public static let cancel = L10n.tr("Chats", "sitrep.composer.cancel", fallback: "Cancel")
+        /// SitRep composer: questions section header
+        public static let detailsHeader = L10n.tr("Chats", "sitrep.composer.detailsHeader", fallback: "Details")
+        /// SitRep composer: location error
+        public static let locationFailed = L10n.tr("Chats", "sitrep.composer.locationFailed", fallback: "Couldn't get your location. Enter a grid square instead.")
+        /// SitRep composer: location footer
+        public static let locationFooter = L10n.tr("Chats", "sitrep.composer.locationFooter", fallback: "Reports are placed by Maidenhead grid square, like SitRepMapper. Fewer characters share less about exactly where you are.")
+        /// SitRep composer: grid square text field
+        public static let locationGrid = L10n.tr("Chats", "sitrep.composer.locationGrid", fallback: "Grid square")
+        /// SitRep composer: location section header
+        public static let locationHeader = L10n.tr("Chats", "sitrep.composer.locationHeader", fallback: "Location")
+        /// SitRep composer: invalid grid
+        public static let locationInvalid = L10n.tr("Chats", "sitrep.composer.locationInvalid", fallback: "Enter a 4, 6, 8 or 10 character grid square, like DM79 or DM79MR.")
+        /// SitRep composer: 4-character grid
+        public static let locationPrecision4 = L10n.tr("Chats", "sitrep.composer.locationPrecision4", fallback: "Area · 4 characters (~170 × 110 km)")
+        /// SitRep composer: 6-character grid
+        public static let locationPrecision6 = L10n.tr("Chats", "sitrep.composer.locationPrecision6", fallback: "Neighborhood · 6 characters (~7 × 5 km)")
+        /// SitRep composer: 8-character grid
+        public static let locationPrecision8 = L10n.tr("Chats", "sitrep.composer.locationPrecision8", fallback: "Street · 8 characters (~700 × 450 m)")
+        /// SitRep composer: grid precision picker
+        public static let locationPrecisionTitle = L10n.tr("Chats", "sitrep.composer.locationPrecisionTitle", fallback: "Precision")
+        /// SitRep composer: fill the grid from GPS
+        public static let locationUseMyLocation = L10n.tr("Chats", "sitrep.composer.locationUseMyLocation", fallback: "Use My Location")
+        /// SitRep composer: toolbar button in the #sitrep channel
+        public static let newButton = L10n.tr("Chats", "sitrep.composer.newButton", fallback: "New SitRep")
+        /// SitRep composer: preview footer. First placeholder is the character count, second the channel name.
+        public static func previewFooter(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Chats", "sitrep.composer.previewFooter", String(describing: p1), String(describing: p2), fallback: "%@ characters, sent to %@ in the SitRepMapper (MCForms) format.")
+        }
+        /// SitRep composer: preview section header
+        public static let previewHeader = L10n.tr("Chats", "sitrep.composer.previewHeader", fallback: "Message preview")
+        /// SitRep composer: report type picker
+        public static let reportType = L10n.tr("Chats", "sitrep.composer.reportType", fallback: "Report type")
+        /// SitRep composer: send button
+        public static let send = L10n.tr("Chats", "sitrep.composer.send", fallback: "Send")
+        /// SitRep composer: send failure
+        public static let sendFailed = L10n.tr("Chats", "sitrep.composer.sendFailed", fallback: "Couldn't send the report. Check that your radio is connected and try again.")
+        /// SitRep composer: sheet title
+        public static let title = L10n.tr("Chats", "sitrep.composer.title", fallback: "New SitRep")
+        /// SitRep composer: F!104 basic check-in report type
+        public static let typeCheckIn = L10n.tr("Chats", "sitrep.composer.typeCheckIn", fallback: "Check-in")
+        /// SitRep composer: F!309 map pin report type
+        public static let typeMapPin = L10n.tr("Chats", "sitrep.composer.typeMapPin", fallback: "Map Pin")
+      }
+    }
     public enum Chats {
       /// Location: ChatsView.swift - Navigation title for main chat list
       public static let title = L10n.tr("Chats", "chats.title", fallback: "Chats")
@@ -3015,6 +3063,20 @@ public enum L10n {
     }
   }
   public enum Map {
+    public enum Sitrep {
+      public enum Callout {
+        /// SitRep map callout: expiry row
+        public static let expires = L10n.tr("Map", "sitrep.callout.expires", fallback: "Expires")
+        /// SitRep map callout: sender row
+        public static let from = L10n.tr("Map", "sitrep.callout.from", fallback: "From")
+        /// SitRep map callout: grid square row
+        public static let grid = L10n.tr("Map", "sitrep.callout.grid", fallback: "Grid")
+        /// SitRep map callout: report never expires
+        public static let never = L10n.tr("Map", "sitrep.callout.never", fallback: "Never")
+        /// SitRep map callout: reported time row
+        public static let reported = L10n.tr("Map", "sitrep.callout.reported", fallback: "Reported")
+      }
+    }
     public enum Map {
       public enum Callout {
         /// Location: DiscoveredNodeCalloutContent.swift - Purpose: Add discovered node from callout

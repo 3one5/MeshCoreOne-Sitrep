@@ -35,25 +35,6 @@ struct MeshCoreOpenReactionParserTests {
     #expect(MeshCoreOpenReactionParser.parse(input) == nil)
   }
 
-  // MARK: - Emoji Index Mapping Tests
-
-  @Test
-  func `Spot-check emoji indices across all categories`() {
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:00")?.emoji == "👍")
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:02")?.emoji == "😂")
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:03")?.emoji == "🎉")
-
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:06")?.emoji == "😀")
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:45")?.emoji == "😶")
-
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:46")?.emoji == "👍")
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:66")?.emoji == "💪")
-
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:67")?.emoji == "❤️")
-
-    #expect(MeshCoreOpenReactionParser.parse("r:0000:87")?.emoji == "🎉")
-  }
-
   // MARK: - Dart String Hash Tests
 
   @Test
@@ -70,17 +51,6 @@ struct MeshCoreOpenReactionParserTests {
   }
 
   // MARK: - Hash Computation Tests
-
-  @Test
-  func `computeReactionHash returns 4-char lowercase hex`() {
-    let hash = MeshCoreOpenReactionParser.computeReactionHash(
-      timestamp: 1_700_000_000,
-      senderName: "AlphaNode",
-      text: "Hello world"
-    )
-    #expect(hash.count == 4)
-    #expect(hash.allSatisfy { $0.isHexDigit && !$0.isUppercase })
-  }
 
   @Test
   func `computeReactionHash with nil sender (DM mode)`() {

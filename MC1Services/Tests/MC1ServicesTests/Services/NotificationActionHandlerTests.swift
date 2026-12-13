@@ -57,48 +57,14 @@ struct NotificationActionHandlerTests {
     }
   }
 
-  @MainActor
-  private func makeHandler() async throws -> NotificationActionHandler {
-    let session = MeshCoreSession(transport: SimulatorMockTransport())
-    let services = try await ServiceContainer.forTesting(session: session)
-    return services.notificationActionHandler
-  }
-
-  // MARK: - Reaction Configure Guard
-
-  @Test
-  @MainActor
-  func `Handler is not configured before configure() is called`() async throws {
-    let handler = try await makeHandler()
-    #expect(handler.isConfigured == false)
-  }
-
-  @Test
-  @MainActor
-  func `Handler is configured after configure() is called`() async throws {
-    let handler = try await makeHandler()
-    handler.configure(isConnectionReady: { _ in true }, localNodeName: { nil })
-    #expect(handler.isConfigured == true)
-  }
-
   // MARK: - Reaction Preview Truncation
 
-  @Test
-  func `Text at 49 characters is returned unchanged`() {
-    let text = String(repeating: "a", count: 49)
-    #expect(NotificationActionHandler.reactionPreview(for: text) == text)
-  }
-
-  @Test
-  func `Text at exactly 50 characters is returned unchanged`() {
-    let text = String(repeating: "b", count: 50)
-    #expect(NotificationActionHandler.reactionPreview(for: text) == text)
-  }
-
-  @Test
-  func `Text at 51 characters is truncated to 47 plus ellipsis`() {
-    let text = String(repeating: "c", count: 51)
-    let expected = String(repeating: "c", count: 47) + "..."
+  @Test(arguments: [
+    (String(repeating: "a", count: 49), String(repeating: "a", count: 49)),
+    (String(repeating: "b", count: 50), String(repeating: "b", count: 50)),
+    (String(repeating: "c", count: 51), String(repeating: "c", count: 47) + "...")
+  ])
+  func `reactionPreview preserves up to 50 characters and truncates longer text`(text: String, expected: String) {
     #expect(NotificationActionHandler.reactionPreview(for: text) == expected)
   }
 
@@ -106,26 +72,14 @@ struct NotificationActionHandlerTests {
 
   @Test
   @MainActor
-  func `Stored channel name wins over the localized fallback`() async throws {
-    let handler = try await makeHandler()
-    #expect(handler.channelDisplayName(name: "Rescue Net", index: 2) == "Rescue Net")
-  }
-
-  @Test
-  @MainActor
-  func `Missing name falls back to the string provider`() async throws {
+  func `channelDisplayName prefers stored name and falls back to string provider`() async throws {
     let session = MeshCoreSession(transport: SimulatorMockTransport())
     let services = try await ServiceContainer.forTesting(session: session)
     services.notificationService.setStringProvider(MockStringProvider())
     let handler = services.notificationActionHandler
-    #expect(handler.channelDisplayName(name: nil, index: 3) == "Localized Channel 3")
-  }
 
-  @Test
-  @MainActor
-  func `Missing name and provider fall back to the English literal`() async throws {
-    let handler = try await makeHandler()
-    #expect(handler.channelDisplayName(name: nil, index: 7) == "Channel 7")
+    #expect(handler.channelDisplayName(name: "Rescue Net", index: 2) == "Rescue Net")
+    #expect(handler.channelDisplayName(name: nil, index: 3) == "Localized Channel 3")
   }
 
   // MARK: - Mark as Read

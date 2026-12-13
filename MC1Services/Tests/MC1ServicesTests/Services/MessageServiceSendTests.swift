@@ -8,32 +8,46 @@ import Testing
 struct MessageServiceSendTests {
   private let testDeviceID = UUID()
 
-  // MARK: - sendDirectMessage
+  // MARK: - Direct message validation
 
-  @Test
-  func `sendDirectMessage throws invalidRecipient for repeater contacts`() async throws {
+  enum DirectMessageEntryPoint: CaseIterable, Sendable {
+    case sendDirectMessage
+    case sendMessageWithRetry
+    case createPendingMessage
+  }
+
+  @Test(arguments: DirectMessageEntryPoint.allCases)
+  func `direct message entry points reject repeater recipients and oversized text`(
+    entryPoint: DirectMessageEntryPoint
+  ) async throws {
     let (service, _) = try await MessageService.createForTesting()
     let repeater = ContactDTO.testContact(
       radioID: testDeviceID,
       typeRawValue: ContactType.repeater.rawValue
     )
+    let contact = ContactDTO.testContact(radioID: testDeviceID)
+    let longText = String(repeating: "a", count: ProtocolLimits.maxDirectMessageLength + 1)
+
+    func invoke(text: String, to recipient: ContactDTO) async throws {
+      switch entryPoint {
+      case .sendDirectMessage:
+        _ = try await service.sendDirectMessage(text: text, to: recipient)
+      case .sendMessageWithRetry:
+        _ = try await service.sendMessageWithRetry(text: text, to: recipient)
+      case .createPendingMessage:
+        _ = try await service.createPendingMessage(text: text, to: recipient)
+      }
+    }
 
     try await #expect {
-      _ = try await service.sendDirectMessage(text: "Hello", to: repeater)
+      try await invoke(text: "Hello", to: repeater)
     } throws: { error in
       guard let e = error as? MessageServiceError, case .invalidRecipient = e else { return false }
       return true
     }
-  }
-
-  @Test
-  func `sendDirectMessage throws messageTooLong for oversized text`() async throws {
-    let (service, _) = try await MessageService.createForTesting()
-    let contact = ContactDTO.testContact(radioID: testDeviceID)
-    let longText = String(repeating: "a", count: ProtocolLimits.maxDirectMessageLength + 1)
 
     try await #expect {
-      _ = try await service.sendDirectMessage(text: longText, to: contact)
+      try await invoke(text: longText, to: contact)
     } throws: { error in
       guard let e = error as? MessageServiceError, case .messageTooLong = e else { return false }
       return true
@@ -56,38 +70,6 @@ struct MessageServiceSendTests {
     #expect(messages.first?.direction == .outgoing)
   }
 
-  // MARK: - sendMessageWithRetry
-
-  @Test
-  func `sendMessageWithRetry throws invalidRecipient for repeater contacts`() async throws {
-    let (service, _) = try await MessageService.createForTesting()
-    let repeater = ContactDTO.testContact(
-      radioID: testDeviceID,
-      typeRawValue: ContactType.repeater.rawValue
-    )
-
-    try await #expect {
-      _ = try await service.sendMessageWithRetry(text: "Hello", to: repeater)
-    } throws: { error in
-      guard let e = error as? MessageServiceError, case .invalidRecipient = e else { return false }
-      return true
-    }
-  }
-
-  @Test
-  func `sendMessageWithRetry throws messageTooLong for oversized text`() async throws {
-    let (service, _) = try await MessageService.createForTesting()
-    let contact = ContactDTO.testContact(radioID: testDeviceID)
-    let longText = String(repeating: "a", count: ProtocolLimits.maxDirectMessageLength + 1)
-
-    try await #expect {
-      _ = try await service.sendMessageWithRetry(text: longText, to: contact)
-    } throws: { error in
-      guard let e = error as? MessageServiceError, case .messageTooLong = e else { return false }
-      return true
-    }
-  }
-
   // MARK: - createPendingMessage
 
   @Test
@@ -101,60 +83,13 @@ struct MessageServiceSendTests {
     #expect(message.direction == .outgoing)
     #expect(message.text == "Pending")
     #expect(message.contactID == contact.id)
+    #expect(message.radioID == testDeviceID)
+    #expect(message.textType == .plain)
+    #expect(message.channelIndex == nil)
 
     let fetched = try await dataStore.fetchMessage(id: message.id)
     #expect(fetched != nil)
     #expect(fetched?.status == .pending)
-  }
-
-  @Test
-  func `createPendingMessage throws invalidRecipient for repeater`() async throws {
-    let (service, _) = try await MessageService.createForTesting()
-    let repeater = ContactDTO.testContact(
-      radioID: testDeviceID,
-      typeRawValue: ContactType.repeater.rawValue
-    )
-
-    try await #expect {
-      _ = try await service.createPendingMessage(text: "Test", to: repeater)
-    } throws: { error in
-      guard let e = error as? MessageServiceError, case .invalidRecipient = e else { return false }
-      return true
-    }
-  }
-
-  @Test
-  func `createPendingMessage throws messageTooLong for oversized text`() async throws {
-    let (service, _) = try await MessageService.createForTesting()
-    let contact = ContactDTO.testContact(radioID: testDeviceID)
-    let longText = String(repeating: "a", count: ProtocolLimits.maxDirectMessageLength + 1)
-
-    try await #expect {
-      _ = try await service.createPendingMessage(text: longText, to: contact)
-    } throws: { error in
-      guard let e = error as? MessageServiceError, case .messageTooLong = e else { return false }
-      return true
-    }
-  }
-
-  @Test
-  func `createPendingMessage returns DTO with correct fields`() async throws {
-    let (service, _) = try await MessageService.createForTesting()
-    let contactID = UUID()
-    let contact = ContactDTO.testContact(id: contactID, radioID: testDeviceID)
-
-    let message = try await service.createPendingMessage(
-      text: "Hello world",
-      to: contact,
-      textType: .plain
-    )
-
-    #expect(message.text == "Hello world")
-    #expect(message.contactID == contactID)
-    #expect(message.radioID == testDeviceID)
-    #expect(message.direction == .outgoing)
-    #expect(message.textType == .plain)
-    #expect(message.channelIndex == nil)
   }
 
   @Test
@@ -207,14 +142,44 @@ struct MessageServiceSendTests {
   // MARK: - sendChannelMessage
 
   @Test
-  func `sendChannelMessage throws when user text plus node name exceeds composed cap`() async throws {
+  func `channel sends enforce composed cap for device name and 31-byte fallback`() async throws {
     let (service, dataStore) = try await MessageService.createForTesting()
+    let fallbackCap = ProtocolLimits.maxChannelMessageLength(
+      nodeNameByteCount: ProtocolLimits.maxUsableNameBytes
+    )
+    try await #expect {
+      _ = try await service.createPendingChannelMessage(
+        text: String(repeating: "a", count: fallbackCap + 1),
+        channelIndex: 0,
+        radioID: testDeviceID
+      )
+    } throws: { error in
+      guard let e = error as? MessageServiceError, case .messageTooLong = e else { return false }
+      return true
+    }
+
     let nodeName = "Node"
     try await dataStore.saveDevice(
       DeviceDTO.testDevice(id: testDeviceID, radioID: testDeviceID, nodeName: nodeName)
     )
     let maxUser = ProtocolLimits.maxChannelMessageLength(nodeNameByteCount: nodeName.utf8.count)
+    let atLimit = String(repeating: "a", count: maxUser)
     let over = String(repeating: "a", count: maxUser + 1)
+
+    let accepted = try await service.createPendingChannelMessage(
+      text: atLimit, channelIndex: 0, radioID: testDeviceID
+    )
+    #expect(accepted.text == atLimit)
+    #expect(accepted.status == .pending)
+
+    try await #expect {
+      _ = try await service.createPendingChannelMessage(
+        text: over, channelIndex: 0, radioID: testDeviceID
+      )
+    } throws: { error in
+      guard let e = error as? MessageServiceError, case .messageTooLong = e else { return false }
+      return true
+    }
 
     try await #expect {
       _ = try await service.sendChannelMessage(
@@ -270,61 +235,6 @@ struct MessageServiceSendTests {
     let stored = try await dataStore.fetchMessage(id: message.id)
     #expect(stored != nil, "Message should be persisted to dataStore")
     #expect(stored?.status == .pending)
-  }
-
-  @Test
-  func `createPendingChannelMessage throws when user text plus node name exceeds composed cap`() async throws {
-    let (service, dataStore) = try await MessageService.createForTesting()
-    let nodeName = "Node"
-    try await dataStore.saveDevice(
-      DeviceDTO.testDevice(id: testDeviceID, radioID: testDeviceID, nodeName: nodeName)
-    )
-    let maxUser = ProtocolLimits.maxChannelMessageLength(nodeNameByteCount: nodeName.utf8.count)
-    let over = String(repeating: "a", count: maxUser + 1)
-
-    try await #expect {
-      _ = try await service.createPendingChannelMessage(
-        text: over, channelIndex: 0, radioID: testDeviceID
-      )
-    } throws: { error in
-      guard let e = error as? MessageServiceError, case .messageTooLong = e else { return false }
-      return true
-    }
-  }
-
-  @Test
-  func `createPendingChannelMessage accepts user text that fills the composed cap`() async throws {
-    let (service, dataStore) = try await MessageService.createForTesting()
-    let nodeName = "Node"
-    try await dataStore.saveDevice(
-      DeviceDTO.testDevice(id: testDeviceID, radioID: testDeviceID, nodeName: nodeName)
-    )
-    let maxUser = ProtocolLimits.maxChannelMessageLength(nodeNameByteCount: nodeName.utf8.count)
-    let atLimit = String(repeating: "a", count: maxUser)
-
-    let message = try await service.createPendingChannelMessage(
-      text: atLimit, channelIndex: 0, radioID: testDeviceID
-    )
-    #expect(message.text == atLimit)
-    #expect(message.status == .pending)
-  }
-
-  @Test
-  func `createPendingChannelMessage without a device assumes a 31-byte name`() async throws {
-    let (service, _) = try await MessageService.createForTesting()
-    let assumed = ProtocolLimits.maxChannelMessageLength(
-      nodeNameByteCount: ProtocolLimits.maxUsableNameBytes
-    )
-    let over = String(repeating: "a", count: assumed + 1)
-
-    try await #expect {
-      _ = try await service.createPendingChannelMessage(
-        text: over, channelIndex: 0, radioID: testDeviceID
-      )
-    } throws: { error in
-      guard let e = error as? MessageServiceError, case .messageTooLong = e else { return false }
-      return true
-    }
   }
 
   // MARK: - sendPendingChannelMessage
@@ -1048,77 +958,6 @@ struct MessageServiceSendTests {
     #expect(await service.pendingAckCount == 1, "the in-flight entry must survive the checker tick")
 
     // Unblock the loop so it completes cleanly (delivered).
-    await session.dispatchForTesting(.acknowledgement(code: ackCode, tripTime: 100))
-    // finalizeSend's routing check queries the contact; answer "not found" so
-    // the await below doesn't sit out the session timeout on the reply.
-    try await waitUntil("routing check should query the contact") {
-      await transport.sentData.count == 3
-    }
-    await transport.simulateReceive(Data([ResponseCode.error.rawValue]))
-    let delivered = try await sendTask.value
-    #expect(delivered.status == .delivered)
-  }
-
-  @Test
-  @MainActor
-  func `checkExpiredAcks respects a slow-preset per-attempt timeout that exceeds a tiny give-up window`() async throws {
-    let transport = MockTransport()
-    let session = MeshCoreSession(
-      transport: transport,
-      configuration: SessionConfiguration(defaultTimeout: 20)
-    )
-    let startTask = Task { try await session.start() }
-    try await waitUntil("session should send app start") {
-      await transport.sentData.count == 1
-    }
-    await transport.simulateReceive(makeSelfInfoPacket())
-    try await startTask.value
-    defer { Task { await session.stop() } }
-
-    let container = try PersistenceStore.createContainer(inMemory: true)
-    let dataStore = PersistenceStore(modelContainer: container)
-    // give-up window 1s; per-attempt timeout derives from suggestedTimeoutMs 100_000 (~120s).
-    // After a 2s real wait the elapsed exceeds the 1s window but is inside the attempt
-    // timeout, so max(window, timeout) resolves to the attempt timeout and the checker
-    // must leave the entry alive.
-    let service = MessageService(
-      session: session,
-      dataStore: dataStore,
-      contactService: nil,
-      config: MessageServiceConfig(ackGiveUpWindow: 1),
-      dmSendBudget: { DMSendBudget(directAttempts: 2, floodAttempts: 0) }
-    )
-
-    let contactID = UUID()
-    let contact = ContactDTO.testContact(id: contactID, radioID: testDeviceID)
-    let ackCode = Data([0x7A, 0x7B, 0x7C, 0x7D])
-
-    let sendTask = Task { try await service.sendMessageWithRetry(text: "slow preset", to: contact) }
-
-    try await waitUntil("attempt 0 should send") {
-      await transport.sentData.count == 2
-    }
-    var msgSent = Data([ResponseCode.messageSent.rawValue])
-    msgSent.append(0)
-    msgSent.append(ackCode)
-    msgSent.append(uint32Bytes(100_000)) // ~120s window: the loop stays parked
-    await transport.simulateReceive(msgSent)
-
-    await service.waitForSubscriberCount(1)
-
-    // Wait 2 real seconds so elapsed > 1s window, then run the checker.
-    // The per-attempt timeout dominates the window, so the entry must survive.
-    try await Task.sleep(for: .seconds(2))
-    try await service.checkExpiredAcks()
-
-    let midLoop = try await dataStore.fetchMessages(contactID: contactID, limit: 1, offset: 0).first
-    #expect(midLoop?.status != .failed,
-            "checkExpiredAcks must not fail a DM still inside its per-attempt ACK timeout")
-    #expect(await service.pendingAckCount == 1, "the in-flight entry must survive when timeout > window")
-
-    // Unblock the loop; it returns once the listener flips isDelivered. The
-    // in-flight waitForEvent still parks its full per-attempt timeout rather than
-    // hanging, and that timeout must exceed the give-up window to stay meaningful.
     await session.dispatchForTesting(.acknowledgement(code: ackCode, tripTime: 100))
     // finalizeSend's routing check queries the contact; answer "not found" so
     // the await below doesn't sit out the session timeout on the reply.

@@ -8,68 +8,25 @@ import Testing
 struct HeardRepeatsServiceTests {
   // MARK: - ChannelMessageFormat.parse Tests
 
-  @Test
-  func `parse with valid format returns sender and message`() {
-    let result = ChannelMessageFormat.parse("NodeName: Hello world")
+  @Test(arguments: [
+    ("NodeName: Hello world", Optional("NodeName"), Optional("Hello world")),
+    ("No colon here", nil, nil),
+    (": Message without sender", nil, nil),
+    ("Sender:", Optional("Sender"), Optional("")),
+    ("Sender: Time is 10:30:00", Optional("Sender"), Optional("Time is 10:30:00")),
+    ("Node:   Padded message   ", Optional("Node"), Optional("Padded message")),
+    ("Node With Spaces: Message", Optional("Node With Spaces"), Optional("Message")),
+    ("Alice : hello", Optional("Alice"), Optional("hello"))
+  ])
+  func `ChannelMessageFormat.parse splits sender and body`(
+    input: String,
+    expectedSender: String?,
+    expectedText: String?
+  ) {
+    let result = ChannelMessageFormat.parse(input)
 
-    #expect(result != nil)
-    #expect(result?.senderName == "NodeName")
-    #expect(result?.messageText == "Hello world")
-  }
-
-  @Test
-  func `parse with no colon returns nil`() {
-    let result = ChannelMessageFormat.parse("No colon here")
-
-    #expect(result == nil)
-  }
-
-  @Test
-  func `parse with colon at start returns nil`() {
-    let result = ChannelMessageFormat.parse(": Message without sender")
-
-    #expect(result == nil)
-  }
-
-  @Test
-  func `parse with empty message returns empty text`() {
-    let result = ChannelMessageFormat.parse("Sender:")
-
-    #expect(result != nil)
-    #expect(result?.senderName == "Sender")
-    #expect(result?.messageText == "")
-  }
-
-  @Test
-  func `parse with message containing colons only splits on first`() {
-    let result = ChannelMessageFormat.parse("Sender: Time is 10:30:00")
-
-    #expect(result != nil)
-    #expect(result?.senderName == "Sender")
-    #expect(result?.messageText == "Time is 10:30:00")
-  }
-
-  @Test
-  func `parse trims whitespace from message`() {
-    let result = ChannelMessageFormat.parse("Node:   Padded message   ")
-
-    #expect(result != nil)
-    #expect(result?.messageText == "Padded message")
-  }
-
-  @Test
-  func `parse preserves spaces in sender name`() {
-    let result = ChannelMessageFormat.parse("Node With Spaces: Message")
-
-    #expect(result != nil)
-    #expect(result?.senderName == "Node With Spaces")
-  }
-
-  @Test
-  func `parse trims leading and trailing whitespace from sender`() {
-    let result = ChannelMessageFormat.parse("Alice : hello")
-    #expect(result?.senderName == "Alice")
-    #expect(result?.messageText == "hello")
+    #expect(result?.senderName == expectedSender)
+    #expect(result?.messageText == expectedText)
   }
 
   // MARK: - processForRepeats Matching Tests

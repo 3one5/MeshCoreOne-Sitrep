@@ -151,24 +151,7 @@ struct RemoteNodePathRecoveryTests {
   }
 
   @Test
-  func `status timeout does not reset the path`() async throws {
-    let harness = try await makeHarness(outPathLength: 3, outPath: Self.directPath)
-    await harness.session.setRequestStatusResult(.failure(MeshCoreError.timeout))
-
-    await #expect(throws: RemoteNodeError.self) {
-      _ = try await harness.service.requestStatus(sessionID: harness.sessionID, priority: .interactive)
-    }
-    #expect(await harness.session.resetPathPublicKeys.isEmpty)
-
-    let contact = try await harness.dataStore.fetchContact(
-      radioID: harness.radioID,
-      publicKey: Self.publicKey
-    )
-    #expect(contact?.isFloodRouted == false)
-  }
-
-  @Test
-  func `repeated status timeouts still do not reset the path`() async throws {
+  func `repeated status timeouts map to RemoteNodeError timeout and do not reset the path`() async throws {
     let harness = try await makeHarness(outPathLength: 3, outPath: Self.directPath)
     await harness.session.setRequestStatusResults([
       .failure(MeshCoreError.timeout),
@@ -177,11 +160,21 @@ struct RemoteNodePathRecoveryTests {
     ])
 
     for _ in 0..<3 {
-      await #expect(throws: RemoteNodeError.self) {
+      let error = await #expect(throws: RemoteNodeError.self) {
         _ = try await harness.service.requestStatus(sessionID: harness.sessionID, priority: .interactive)
+      }
+      guard case .timeout? = error else {
+        Issue.record("Expected RemoteNodeError.timeout, got \(String(describing: error))")
+        return
       }
     }
     #expect(await harness.session.resetPathPublicKeys.isEmpty)
+
+    let contact = try await harness.dataStore.fetchContact(
+      radioID: harness.radioID,
+      publicKey: Self.publicKey
+    )
+    #expect(contact?.isFloodRouted == false)
   }
 
   @Test
@@ -194,24 +187,6 @@ struct RemoteNodePathRecoveryTests {
       priority: .interactive
     )
     #expect(response.battery == 4100)
-    #expect(await harness.session.resetPathPublicKeys.isEmpty)
-  }
-
-  @Test
-  func `status timeout maps to RemoteNodeError timeout`() async throws {
-    let harness = try await makeHarness(outPathLength: 2, outPath: Self.directPath)
-    await harness.session.setRequestStatusResult(.failure(MeshCoreError.timeout))
-
-    let error = await #expect(throws: RemoteNodeError.self) {
-      _ = try await harness.service.requestStatus(
-        sessionID: harness.sessionID,
-        priority: .interactive
-      )
-    }
-    guard case .timeout? = error else {
-      Issue.record("Expected RemoteNodeError.timeout, got \(String(describing: error))")
-      return
-    }
     #expect(await harness.session.resetPathPublicKeys.isEmpty)
   }
 

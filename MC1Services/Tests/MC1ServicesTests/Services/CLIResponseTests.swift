@@ -4,6 +4,9 @@ import Testing
 
 @Suite("CLIResponse parsing")
 struct CLIResponseTests {
+  private static let rewriteNow = Date(timeIntervalSince1970: 1_786_722_487)
+  private static let expectedRewrittenTime = "time 1786722487"
+
   // MARK: - TX Power
 
   @Test
@@ -99,5 +102,45 @@ struct CLIResponseTests {
     #expect(CLIResponse.splitEchoedPrefix("no|t hex") == nil)
     #expect(CLIResponse.splitEchoedPrefix("FF|") == nil)
     #expect(CLIResponse.splitEchoedPrefix("") == nil)
+  }
+
+  // MARK: - RemoteCLICommandRewriter
+
+  @Test
+  func `clock sync becomes time with the host epoch`() {
+    #expect(RemoteCLICommandRewriter.rewrite("clock sync", now: Self.rewriteNow) == Self.expectedRewrittenTime)
+  }
+
+  @Test(arguments: ["CLOCK SYNC", "  clock   sync  ", "Clock Sync"])
+  func `clock sync match is case and whitespace insensitive`(command: String) {
+    #expect(RemoteCLICommandRewriter.rewrite(command, now: Self.rewriteNow) == Self.expectedRewrittenTime)
+  }
+
+  @Test(arguments: ["clock", "time 123", "clock sync extra", "sync_time", "st"])
+  func `other commands are left unchanged`(command: String) {
+    #expect(RemoteCLICommandRewriter.rewrite(command, now: Self.rewriteNow) == command)
+  }
+
+  @Test
+  func `pre epoch dates saturate to zero`() {
+    let preEpoch = Date(timeIntervalSince1970: -1000)
+    #expect(RemoteCLICommandRewriter.rewrite("clock sync", now: preEpoch) == "time 0")
+  }
+
+  // MARK: - RemoteCLINoReplyCommand
+
+  @Test(arguments: ["reboot", "reboot now", "Reboot", "clkreboot"])
+  func `reboot verbs match`(command: String) {
+    #expect(RemoteCLINoReplyCommand(command) == .reboot)
+  }
+
+  @Test(arguments: ["poweroff", "shutdown", " SHUTDOWN "])
+  func `power off verbs match`(command: String) {
+    #expect(RemoteCLINoReplyCommand(command) == .powerOff)
+  }
+
+  @Test(arguments: ["rebooted", "poweroffx", "get reboot", ""])
+  func `other text does not match`(command: String) {
+    #expect(RemoteCLINoReplyCommand(command) == nil)
   }
 }

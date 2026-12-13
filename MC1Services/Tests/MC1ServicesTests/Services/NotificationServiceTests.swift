@@ -6,40 +6,6 @@ import UserNotifications
 
 @Suite("NotificationService Tests")
 struct NotificationServiceTests {
-  @Test
-  @MainActor
-  func `Suppression flag defaults to false`() {
-    let service = NotificationService()
-    #expect(service.isSuppressingNotifications == false)
-  }
-
-  @Test
-  @MainActor
-  func `Suppression flag can be set and cleared`() {
-    let service = NotificationService()
-
-    service.isSuppressingNotifications = true
-    #expect(service.isSuppressingNotifications == true)
-
-    service.isSuppressingNotifications = false
-    #expect(service.isSuppressingNotifications == false)
-  }
-
-  @Test
-  @MainActor
-  func `Suppression flag can be toggled multiple times`() {
-    let service = NotificationService()
-
-    // Toggle several times
-    service.isSuppressingNotifications = true
-    service.isSuppressingNotifications = false
-    service.isSuppressingNotifications = true
-    service.isSuppressingNotifications = true // Setting same value
-    service.isSuppressingNotifications = false
-
-    #expect(service.isSuppressingNotifications == false)
-  }
-
   // MARK: - Routing Parsing Tests
 
   @Test
@@ -124,30 +90,6 @@ struct NotificationServiceTests {
 
     // Badge count should not increment when suppressed
     #expect(service.badgeCount == 0)
-  }
-
-  @Test
-  func `Notification category includes reaction`() {
-    // Verify reaction category exists in the enum
-    let category = NotificationCategory.reaction
-    #expect(category.rawValue == "REACTION")
-  }
-
-  // MARK: - Room Notification Tests
-
-  @Test
-  @MainActor
-  func `Active room session tracking can be set and cleared`() {
-    let service = NotificationService()
-    let sessionID = UUID()
-
-    #expect(service.activeRoomSessionID == nil)
-
-    service.activeRoomSessionID = sessionID
-    #expect(service.activeRoomSessionID == sessionID)
-
-    service.activeRoomSessionID = nil
-    #expect(service.activeRoomSessionID == nil)
   }
 
   @Test

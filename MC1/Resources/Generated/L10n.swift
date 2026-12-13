@@ -11,60 +11,6 @@ import Foundation
 // swiftlint:disable nesting type_body_length type_name vertical_whitespace_opening_braces
 public enum L10n {
   public enum Chats {
-    public enum Sitrep {
-      public enum Settings {
-        /// SitRep channel setting: footer under the toggle
-        public static let footer = L10n.tr("Chats", "sitrep.settings.footer", fallback: "Reports sent in this channel appear on the map, and a New SitRep button appears in the chat. Only members of this channel can see them.")
-        /// SitRep channel setting: toggle in channel info
-        public static let toggle = L10n.tr("Chats", "sitrep.settings.toggle", fallback: "Show SitReps on Map")
-      }
-      public enum Composer {
-        /// SitRep composer: cancel button
-        public static let cancel = L10n.tr("Chats", "sitrep.composer.cancel", fallback: "Cancel")
-        /// SitRep composer: questions section header
-        public static let detailsHeader = L10n.tr("Chats", "sitrep.composer.detailsHeader", fallback: "Details")
-        /// SitRep composer: location error
-        public static let locationFailed = L10n.tr("Chats", "sitrep.composer.locationFailed", fallback: "Couldn't get your location. Enter a grid square instead.")
-        /// SitRep composer: location footer
-        public static let locationFooter = L10n.tr("Chats", "sitrep.composer.locationFooter", fallback: "Reports are placed by Maidenhead grid square, like SitRepMapper. Fewer characters share less about exactly where you are.")
-        /// SitRep composer: grid square text field
-        public static let locationGrid = L10n.tr("Chats", "sitrep.composer.locationGrid", fallback: "Grid square")
-        /// SitRep composer: location section header
-        public static let locationHeader = L10n.tr("Chats", "sitrep.composer.locationHeader", fallback: "Location")
-        /// SitRep composer: invalid grid
-        public static let locationInvalid = L10n.tr("Chats", "sitrep.composer.locationInvalid", fallback: "Enter a 4, 6, 8 or 10 character grid square, like DM79 or DM79MR.")
-        /// SitRep composer: 4-character grid
-        public static let locationPrecision4 = L10n.tr("Chats", "sitrep.composer.locationPrecision4", fallback: "Area · 4 characters (~170 × 110 km)")
-        /// SitRep composer: 6-character grid
-        public static let locationPrecision6 = L10n.tr("Chats", "sitrep.composer.locationPrecision6", fallback: "Neighborhood · 6 characters (~7 × 5 km)")
-        /// SitRep composer: 8-character grid
-        public static let locationPrecision8 = L10n.tr("Chats", "sitrep.composer.locationPrecision8", fallback: "Street · 8 characters (~700 × 450 m)")
-        /// SitRep composer: grid precision picker
-        public static let locationPrecisionTitle = L10n.tr("Chats", "sitrep.composer.locationPrecisionTitle", fallback: "Precision")
-        /// SitRep composer: fill the grid from GPS
-        public static let locationUseMyLocation = L10n.tr("Chats", "sitrep.composer.locationUseMyLocation", fallback: "Use My Location")
-        /// SitRep composer: toolbar button in the #sitrep channel
-        public static let newButton = L10n.tr("Chats", "sitrep.composer.newButton", fallback: "New SitRep")
-        /// SitRep composer: preview footer. First placeholder is the character count, second the channel name.
-        public static func previewFooter(_ p1: Any, _ p2: Any) -> String {
-          return L10n.tr("Chats", "sitrep.composer.previewFooter", String(describing: p1), String(describing: p2), fallback: "%@ characters, sent to %@ in the SitRepMapper (MCForms) format.")
-        }
-        /// SitRep composer: preview section header
-        public static let previewHeader = L10n.tr("Chats", "sitrep.composer.previewHeader", fallback: "Message preview")
-        /// SitRep composer: report type picker
-        public static let reportType = L10n.tr("Chats", "sitrep.composer.reportType", fallback: "Report type")
-        /// SitRep composer: send button
-        public static let send = L10n.tr("Chats", "sitrep.composer.send", fallback: "Send")
-        /// SitRep composer: send failure
-        public static let sendFailed = L10n.tr("Chats", "sitrep.composer.sendFailed", fallback: "Couldn't send the report. Check that your radio is connected and try again.")
-        /// SitRep composer: sheet title
-        public static let title = L10n.tr("Chats", "sitrep.composer.title", fallback: "New SitRep")
-        /// SitRep composer: F!104 basic check-in report type
-        public static let typeCheckIn = L10n.tr("Chats", "sitrep.composer.typeCheckIn", fallback: "Check-in")
-        /// SitRep composer: F!309 map pin report type
-        public static let typeMapPin = L10n.tr("Chats", "sitrep.composer.typeMapPin", fallback: "Map Pin")
-      }
-    }
     public enum Chats {
       /// Location: ChatsView.swift - Navigation title for main chat list
       public static let title = L10n.tr("Chats", "chats.title", fallback: "Chats")
@@ -1317,6 +1263,60 @@ public enum L10n {
         public static let description = L10n.tr("Chats", "reactions.emptyState.description", fallback: "No one has reacted to this message yet")
         /// Location: ReactionDetailsSheet.swift - Empty state title
         public static let title = L10n.tr("Chats", "reactions.emptyState.title", fallback: "No Reactions")
+      }
+    }
+    public enum Sitrep {
+      public enum Composer {
+        /// SitRep composer: cancel button
+        public static let cancel = L10n.tr("Chats", "sitrep.composer.cancel", fallback: "Cancel")
+        /// SitRep composer: questions section header
+        public static let detailsHeader = L10n.tr("Chats", "sitrep.composer.detailsHeader", fallback: "Details")
+        /// SitRep composer: location error
+        public static let locationFailed = L10n.tr("Chats", "sitrep.composer.locationFailed", fallback: "Couldn't get your location. Enter a grid square instead.")
+        /// SitRep composer: location footer
+        public static let locationFooter = L10n.tr("Chats", "sitrep.composer.locationFooter", fallback: "Reports are placed by Maidenhead grid square, like SitRepMapper. Fewer characters share less about exactly where you are.")
+        /// SitRep composer: grid square text field
+        public static let locationGrid = L10n.tr("Chats", "sitrep.composer.locationGrid", fallback: "Grid square")
+        /// SitRep composer: location section header
+        public static let locationHeader = L10n.tr("Chats", "sitrep.composer.locationHeader", fallback: "Location")
+        /// SitRep composer: invalid grid
+        public static let locationInvalid = L10n.tr("Chats", "sitrep.composer.locationInvalid", fallback: "Enter a 4, 6, 8 or 10 character grid square, like DM79 or DM79MR.")
+        /// SitRep composer: 4-character grid
+        public static let locationPrecision4 = L10n.tr("Chats", "sitrep.composer.locationPrecision4", fallback: "Area · 4 characters (~170 × 110 km)")
+        /// SitRep composer: 6-character grid
+        public static let locationPrecision6 = L10n.tr("Chats", "sitrep.composer.locationPrecision6", fallback: "Neighborhood · 6 characters (~7 × 5 km)")
+        /// SitRep composer: 8-character grid
+        public static let locationPrecision8 = L10n.tr("Chats", "sitrep.composer.locationPrecision8", fallback: "Street · 8 characters (~700 × 450 m)")
+        /// SitRep composer: grid precision picker
+        public static let locationPrecisionTitle = L10n.tr("Chats", "sitrep.composer.locationPrecisionTitle", fallback: "Precision")
+        /// SitRep composer: fill the grid from GPS
+        public static let locationUseMyLocation = L10n.tr("Chats", "sitrep.composer.locationUseMyLocation", fallback: "Use My Location")
+        /// SitRep composer: toolbar button in the #sitrep channel
+        public static let newButton = L10n.tr("Chats", "sitrep.composer.newButton", fallback: "New SitRep")
+        /// SitRep composer: preview footer. First placeholder is the character count, second the channel name.
+        public static func previewFooter(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Chats", "sitrep.composer.previewFooter", String(describing: p1), String(describing: p2), fallback: "%@ characters, sent to %@ in the SitRepMapper (MCForms) format.")
+        }
+        /// SitRep composer: preview section header
+        public static let previewHeader = L10n.tr("Chats", "sitrep.composer.previewHeader", fallback: "Message preview")
+        /// SitRep composer: report type picker
+        public static let reportType = L10n.tr("Chats", "sitrep.composer.reportType", fallback: "Report type")
+        /// SitRep composer: send button
+        public static let send = L10n.tr("Chats", "sitrep.composer.send", fallback: "Send")
+        /// SitRep composer: send failure
+        public static let sendFailed = L10n.tr("Chats", "sitrep.composer.sendFailed", fallback: "Couldn't send the report. Check that your radio is connected and try again.")
+        /// SitRep composer: sheet title
+        public static let title = L10n.tr("Chats", "sitrep.composer.title", fallback: "New SitRep")
+        /// SitRep composer: F!104 basic check-in report type
+        public static let typeCheckIn = L10n.tr("Chats", "sitrep.composer.typeCheckIn", fallback: "Check-in")
+        /// SitRep composer: F!309 map pin report type
+        public static let typeMapPin = L10n.tr("Chats", "sitrep.composer.typeMapPin", fallback: "Map Pin")
+      }
+      public enum Settings {
+        /// SitRep channel setting: footer under the toggle
+        public static let footer = L10n.tr("Chats", "sitrep.settings.footer", fallback: "Reports sent in this channel appear on the map, and a New SitRep button appears in the chat. Only members of this channel can see them.")
+        /// SitRep channel setting: toggle in channel info
+        public static let toggle = L10n.tr("Chats", "sitrep.settings.toggle", fallback: "Show SitReps on Map")
       }
     }
   }
@@ -3069,22 +3069,6 @@ public enum L10n {
     }
   }
   public enum Map {
-    public enum Sitrep {
-      public enum Callout {
-        /// SitRep map callout: channel the report arrived on
-        public static let channel = L10n.tr("Map", "sitrep.callout.channel", fallback: "Channel")
-        /// SitRep map callout: expiry row
-        public static let expires = L10n.tr("Map", "sitrep.callout.expires", fallback: "Expires")
-        /// SitRep map callout: sender row
-        public static let from = L10n.tr("Map", "sitrep.callout.from", fallback: "From")
-        /// SitRep map callout: grid square row
-        public static let grid = L10n.tr("Map", "sitrep.callout.grid", fallback: "Grid")
-        /// SitRep map callout: report never expires
-        public static let never = L10n.tr("Map", "sitrep.callout.never", fallback: "Never")
-        /// SitRep map callout: reported time row
-        public static let reported = L10n.tr("Map", "sitrep.callout.reported", fallback: "Reported")
-      }
-    }
     public enum Map {
       public enum Callout {
         /// Location: DiscoveredNodeCalloutContent.swift - Purpose: Add discovered node from callout
@@ -3359,6 +3343,22 @@ public enum L10n {
         public static let standard = L10n.tr("Map", "map.style.standard", fallback: "Standard")
         /// Location: MapStyleSelection.swift - Purpose: Topo map style option
         public static let topo = L10n.tr("Map", "map.style.topo", fallback: "Topography")
+      }
+    }
+    public enum Sitrep {
+      public enum Callout {
+        /// SitRep map callout: channel the report arrived on
+        public static let channel = L10n.tr("Map", "sitrep.callout.channel", fallback: "Channel")
+        /// SitRep map callout: expiry row
+        public static let expires = L10n.tr("Map", "sitrep.callout.expires", fallback: "Expires")
+        /// SitRep map callout: sender row
+        public static let from = L10n.tr("Map", "sitrep.callout.from", fallback: "From")
+        /// SitRep map callout: grid square row
+        public static let grid = L10n.tr("Map", "sitrep.callout.grid", fallback: "Grid")
+        /// SitRep map callout: report never expires
+        public static let never = L10n.tr("Map", "sitrep.callout.never", fallback: "Never")
+        /// SitRep map callout: reported time row
+        public static let reported = L10n.tr("Map", "sitrep.callout.reported", fallback: "Reported")
       }
     }
   }
@@ -4413,50 +4413,6 @@ public enum L10n {
     }
   }
   public enum Settings {
-    public enum Tak {
-      /// TAK settings: footer once the channel exists
-      public static let channelFooter = L10n.tr("Settings", "tak.channelFooter", fallback: "Teammates scan this code with their iPhone camera to join, or you can send them the link. Share it only with your team: anyone who has it can read the channel.")
-      /// TAK settings: channel section header
-      public static let channelHeader = L10n.tr("Settings", "tak.channelHeader", fallback: "iTAK Channel")
-      /// TAK settings: accessibility label for the QR code
-      public static let channelQRLabel = L10n.tr("Settings", "tak.channelQRLabel", fallback: "QR code for the iTAK channel")
-      /// TAK settings: caption under the channel QR code
-      public static let channelScanHint = L10n.tr("Settings", "tak.channelScanHint", fallback: "Scan to join iTAK")
-      /// TAK settings: create the private iTAK channel
-      public static let createChannel = L10n.tr("Settings", "tak.createChannel", fallback: "Create iTAK Channel")
-      /// TAK settings: footer before the channel exists
-      public static let createChannelFooter = L10n.tr("Settings", "tak.createChannelFooter", fallback: "Creates a private channel named iTAK with a new random key. One person on the team creates it and everyone else joins that one, so the whole team shares the same channel.")
-      /// TAK settings: export data package button
-      public static let exportPackage = L10n.tr("Settings", "tak.exportPackage", fallback: "Export iTAK Data Package")
-      /// TAK settings: no free channel slot
-      public static let noFreeSlot = L10n.tr("Settings", "tak.noFreeSlot", fallback: "All channel slots on your radio are in use. Remove a channel and try again.")
-      /// TAK settings: data package instructions
-      public static let packageFooter = L10n.tr("Settings", "tak.packageFooter", fallback: "Each phone makes its own package. Save it to Files, then in iTAK go to Settings → Network → Server → Add Server → Upload Server Package.")
-      /// TAK settings: data package section header
-      public static let packageHeader = L10n.tr("Settings", "tak.packageHeader", fallback: "iTAK Setup")
-      /// TAK settings: client used an outdated package
-      public static let packageOutdated = L10n.tr("Settings", "tak.packageOutdated", fallback: "iTAK tried to connect with an old data package. Export a new one and import it in iTAK.")
-      /// TAK settings: footer under the row in Maps settings
-      public static let rowFooter = L10n.tr("Settings", "tak.rowFooter", fallback: "Connect iTAK on this phone to your MeshCore team.")
-      /// TAK settings: server footer
-      public static let serverFooter = L10n.tr("Settings", "tak.serverFooter", fallback: "iTAK connects to this app on your phone. MeshCore contacts that share their location appear in iTAK as team members. Keep this app running in the background while you use iTAK; if iOS pauses it, iTAK disconnects until you open this app again.")
-      /// TAK settings: server on/off
-      public static let serverToggle = L10n.tr("Settings", "tak.serverToggle", fallback: "TAK Server")
-      /// TAK settings: share the channel link
-      public static let shareChannel = L10n.tr("Settings", "tak.shareChannel", fallback: "Share iTAK Channel")
-      /// TAK settings: number of connected TAK apps
-      public static func statusConnected(_ p1: Any) -> String {
-        return L10n.tr("Settings", "tak.statusConnected", String(describing: p1), fallback: "%@ connected")
-      }
-      /// TAK settings: status row label
-      public static let statusLabel = L10n.tr("Settings", "tak.statusLabel", fallback: "Status")
-      /// TAK settings: server starting
-      public static let statusStarting = L10n.tr("Settings", "tak.statusStarting", fallback: "Starting…")
-      /// TAK settings: running, no client connected
-      public static let statusWaiting = L10n.tr("Settings", "tak.statusWaiting", fallback: "Waiting for iTAK")
-      /// TAK settings: screen and row title
-      public static let title = L10n.tr("Settings", "tak.title", fallback: "TAK (iTAK)")
-    }
     /// Build number display with build number
     public static func build(_ p1: Any) -> String {
       return L10n.tr("Settings", "build", String(describing: p1), fallback: "Build %@")
@@ -6502,6 +6458,50 @@ public enum L10n {
           }
         }
       }
+    }
+    public enum Tak {
+      /// TAK settings: footer once the channel exists
+      public static let channelFooter = L10n.tr("Settings", "tak.channelFooter", fallback: "Teammates scan this code with their iPhone camera to join, or you can send them the link. Share it only with your team: anyone who has it can read the channel.")
+      /// TAK settings: channel section header
+      public static let channelHeader = L10n.tr("Settings", "tak.channelHeader", fallback: "iTAK Channel")
+      /// TAK settings: accessibility label for the QR code
+      public static let channelQRLabel = L10n.tr("Settings", "tak.channelQRLabel", fallback: "QR code for the iTAK channel")
+      /// TAK settings: caption under the channel QR code
+      public static let channelScanHint = L10n.tr("Settings", "tak.channelScanHint", fallback: "Scan to join iTAK")
+      /// TAK settings: create the private iTAK channel
+      public static let createChannel = L10n.tr("Settings", "tak.createChannel", fallback: "Create iTAK Channel")
+      /// TAK settings: footer before the channel exists
+      public static let createChannelFooter = L10n.tr("Settings", "tak.createChannelFooter", fallback: "Creates a private channel named iTAK with a new random key. One person on the team creates it and everyone else joins that one, so the whole team shares the same channel.")
+      /// TAK settings: export data package button
+      public static let exportPackage = L10n.tr("Settings", "tak.exportPackage", fallback: "Export iTAK Data Package")
+      /// TAK settings: no free channel slot
+      public static let noFreeSlot = L10n.tr("Settings", "tak.noFreeSlot", fallback: "All channel slots on your radio are in use. Remove a channel and try again.")
+      /// TAK settings: data package instructions
+      public static let packageFooter = L10n.tr("Settings", "tak.packageFooter", fallback: "Each phone makes its own package. Save it to Files, then in iTAK go to Settings → Network → Server → Add Server → Upload Server Package.")
+      /// TAK settings: data package section header
+      public static let packageHeader = L10n.tr("Settings", "tak.packageHeader", fallback: "iTAK Setup")
+      /// TAK settings: client used an outdated package
+      public static let packageOutdated = L10n.tr("Settings", "tak.packageOutdated", fallback: "iTAK tried to connect with an old data package. Export a new one and import it in iTAK.")
+      /// TAK settings: footer under the row in Maps settings
+      public static let rowFooter = L10n.tr("Settings", "tak.rowFooter", fallback: "Connect iTAK on this phone to your MeshCore team.")
+      /// TAK settings: server footer
+      public static let serverFooter = L10n.tr("Settings", "tak.serverFooter", fallback: "iTAK connects to this app on your phone. MeshCore contacts that share their location appear in iTAK as team members. Keep this app running in the background while you use iTAK; if iOS pauses it, iTAK disconnects until you open this app again.")
+      /// TAK settings: server on/off
+      public static let serverToggle = L10n.tr("Settings", "tak.serverToggle", fallback: "TAK Server")
+      /// TAK settings: share the channel link
+      public static let shareChannel = L10n.tr("Settings", "tak.shareChannel", fallback: "Share iTAK Channel")
+      /// TAK settings: number of connected TAK apps
+      public static func statusConnected(_ p1: Any) -> String {
+        return L10n.tr("Settings", "tak.statusConnected", String(describing: p1), fallback: "%@ connected")
+      }
+      /// TAK settings: status row label
+      public static let statusLabel = L10n.tr("Settings", "tak.statusLabel", fallback: "Status")
+      /// TAK settings: server starting
+      public static let statusStarting = L10n.tr("Settings", "tak.statusStarting", fallback: "Starting…")
+      /// TAK settings: running, no client connected
+      public static let statusWaiting = L10n.tr("Settings", "tak.statusWaiting", fallback: "Waiting for iTAK")
+      /// TAK settings: screen and row title
+      public static let title = L10n.tr("Settings", "tak.title", fallback: "TAK (iTAK)")
     }
     public enum Telemetry {
       /// Toggle label for allowing telemetry requests

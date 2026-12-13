@@ -100,7 +100,7 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: io.sitrepmesh.dev.app
         Release:
           INFOPLIST_FILE: MC1/Info.plist
-          PRODUCT_BUNDLE_IDENTIFIER: io.pocketmesh.app
+          PRODUCT_BUNDLE_IDENTIFIER: io.sitrepmesh.app
 
   MC1Tests:
     type: bundle.unit-test
@@ -142,7 +142,7 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: io.sitrepmesh.dev.app.widgets
         Release:
           INFOPLIST_FILE: MC1Widgets/Info.plist
-          PRODUCT_BUNDLE_IDENTIFIER: io.pocketmesh.app.widgets
+          PRODUCT_BUNDLE_IDENTIFIER: io.sitrepmesh.app.widgets
 
 schemes:
   MC1:

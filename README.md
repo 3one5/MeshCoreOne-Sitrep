@@ -12,13 +12,17 @@ JS8Spotter MCForms format used by JS8Call operators:
   by severity or status, and drop off when they expire.
 - **Private SitRep channels**: turn on "Show SitReps on Map" for any channel, such as a
   private team channel, to read and send reports there as well as in `#sitrep`.
+- **iTAK on the same phone** (in progress): a built-in TAK server that iTAK connects to,
+  showing MeshCore contacts as team members, with a private `iTAK` team channel. Adapted
+  from Meshtastic's iOS TAK server.
 - **Download a State**: offline maps for a whole US state, Canadian province or
   Australian state in one tap.
 
 Work lives on the `feature/sitrep` branch. Build steps are in [SITREP-SETUP.md](SITREP-SETUP.md).
 
-Credit to Avi0n for MeshCore One, and to Stephen McGehee (KN4AM) for SitRepMapper and the
-SitRepNet forms. Like MeshCore One, this fork is licensed under the GPL-3.0.
+Credit to Avi0n for MeshCore One, to Stephen McGehee (KN4AM) for SitRepMapper and the
+SitRepNet forms, and to the Meshtastic-Apple contributors for the TAK server this fork's
+iTAK support is adapted from. Like MeshCore One, this fork is licensed under the GPL-3.0.
 
 The original MeshCore One README follows.
 

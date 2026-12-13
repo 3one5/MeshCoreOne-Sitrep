@@ -22,6 +22,8 @@ packages:
     path: MeshCore
   MC1Services:
     path: MC1Services
+  MC1TAK:
+    path: MC1TAK
   Emojibase:
     url: https://github.com/matrix-org/emojibase-bindings
     from: 1.5.0
@@ -44,6 +46,7 @@ targets:
       - path: Shared
     dependencies:
       - package: MC1Services
+      - package: MC1TAK
       - package: Emojibase
       - package: MapLibre
       - package: MessagingUI

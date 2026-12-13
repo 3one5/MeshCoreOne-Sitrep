@@ -38,6 +38,15 @@ struct MapsSettingsView: View {
         Text(L10n.Settings.Maps.offlineHeader)
       }
       .themedRowBackground(theme)
+
+      Section {
+        NavigationLink(value: SettingsSubpage.takServer) {
+          TintedLabel(L10n.Settings.Tak.title, systemImage: "scope")
+        }
+      } footer: {
+        Text(L10n.Settings.Tak.rowFooter)
+      }
+      .themedRowBackground(theme)
     }
     .themedCanvas(theme)
     .settingsSubpageDestinations()

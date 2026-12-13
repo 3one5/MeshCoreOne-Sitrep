@@ -139,6 +139,10 @@ struct MC1App: App {
 
           await runInitialForegroundReconciliationIfNeeded()
           pendingExternalURL.markReady(appState)
+          TAKCoordinator.shared.configure(appState: appState)
+        }
+        .onChange(of: appState.contactsVersion) { _, _ in
+          TAKCoordinator.shared.contactsChanged()
         }
         .onOpenURL { url in
           pendingExternalURL.submit(url, appState: appState)

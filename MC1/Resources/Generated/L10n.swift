@@ -4413,6 +4413,50 @@ public enum L10n {
     }
   }
   public enum Settings {
+    public enum Tak {
+      /// TAK settings: footer once the channel exists
+      public static let channelFooter = L10n.tr("Settings", "tak.channelFooter", fallback: "Teammates scan this code with their iPhone camera to join, or you can send them the link. Share it only with your team: anyone who has it can read the channel.")
+      /// TAK settings: channel section header
+      public static let channelHeader = L10n.tr("Settings", "tak.channelHeader", fallback: "iTAK Channel")
+      /// TAK settings: accessibility label for the QR code
+      public static let channelQRLabel = L10n.tr("Settings", "tak.channelQRLabel", fallback: "QR code for the iTAK channel")
+      /// TAK settings: caption under the channel QR code
+      public static let channelScanHint = L10n.tr("Settings", "tak.channelScanHint", fallback: "Scan to join iTAK")
+      /// TAK settings: create the private iTAK channel
+      public static let createChannel = L10n.tr("Settings", "tak.createChannel", fallback: "Create iTAK Channel")
+      /// TAK settings: footer before the channel exists
+      public static let createChannelFooter = L10n.tr("Settings", "tak.createChannelFooter", fallback: "Creates a private channel named iTAK with a new random key. One person on the team creates it and everyone else joins that one, so the whole team shares the same channel.")
+      /// TAK settings: export data package button
+      public static let exportPackage = L10n.tr("Settings", "tak.exportPackage", fallback: "Export iTAK Data Package")
+      /// TAK settings: no free channel slot
+      public static let noFreeSlot = L10n.tr("Settings", "tak.noFreeSlot", fallback: "All channel slots on your radio are in use. Remove a channel and try again.")
+      /// TAK settings: data package instructions
+      public static let packageFooter = L10n.tr("Settings", "tak.packageFooter", fallback: "Each phone makes its own package. Save it to Files, then in iTAK go to Settings → Network → Server → Add Server → Upload Server Package.")
+      /// TAK settings: data package section header
+      public static let packageHeader = L10n.tr("Settings", "tak.packageHeader", fallback: "iTAK Setup")
+      /// TAK settings: client used an outdated package
+      public static let packageOutdated = L10n.tr("Settings", "tak.packageOutdated", fallback: "iTAK tried to connect with an old data package. Export a new one and import it in iTAK.")
+      /// TAK settings: footer under the row in Maps settings
+      public static let rowFooter = L10n.tr("Settings", "tak.rowFooter", fallback: "Connect iTAK on this phone to your MeshCore team.")
+      /// TAK settings: server footer
+      public static let serverFooter = L10n.tr("Settings", "tak.serverFooter", fallback: "iTAK connects to this app on your phone. MeshCore contacts that share their location appear in iTAK as team members. Keep this app running in the background while you use iTAK; if iOS pauses it, iTAK disconnects until you open this app again.")
+      /// TAK settings: server on/off
+      public static let serverToggle = L10n.tr("Settings", "tak.serverToggle", fallback: "TAK Server")
+      /// TAK settings: share the channel link
+      public static let shareChannel = L10n.tr("Settings", "tak.shareChannel", fallback: "Share iTAK Channel")
+      /// TAK settings: number of connected TAK apps
+      public static func statusConnected(_ p1: Any) -> String {
+        return L10n.tr("Settings", "tak.statusConnected", String(describing: p1), fallback: "%@ connected")
+      }
+      /// TAK settings: status row label
+      public static let statusLabel = L10n.tr("Settings", "tak.statusLabel", fallback: "Status")
+      /// TAK settings: server starting
+      public static let statusStarting = L10n.tr("Settings", "tak.statusStarting", fallback: "Starting…")
+      /// TAK settings: running, no client connected
+      public static let statusWaiting = L10n.tr("Settings", "tak.statusWaiting", fallback: "Waiting for iTAK")
+      /// TAK settings: screen and row title
+      public static let title = L10n.tr("Settings", "tak.title", fallback: "TAK (iTAK)")
+    }
     /// Build number display with build number
     public static func build(_ p1: Any) -> String {
       return L10n.tr("Settings", "build", String(describing: p1), fallback: "Build %@")

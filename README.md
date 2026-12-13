@@ -1,3 +1,27 @@
+# MeshCore One — SitRep fork
+
+This is a fork of [MeshCore One](https://github.com/Avi0n/MeshCoreOne) that adds
+situation reporting in the [SitRepMapper](https://sitrepnet.com/sitrepmapper/) /
+JS8Spotter MCForms format used by JS8Call operators:
+
+- **#sitrep channel**: joins the public `#sitrep` hashtag channel automatically.
+- **SitRep composer**: build an F!309 Map Pin or F!104 Check-in from pickers, with the
+  grid square filled in from GPS. Reports go out as standard MCForms text, e.g.
+  `F!309 153422 DS[GRASS FIRE] GR[DM79MR] #LLRP`, so any MeshCore client can read them.
+- **SitReps on the map**: reports appear as pins with their grid square outlined, colored
+  by severity or status, and drop off when they expire.
+- **Download a State**: offline maps for a whole US state, Canadian province or
+  Australian state in one tap.
+
+Work lives on the `feature/sitrep` branch. Build steps are in [SITREP-SETUP.md](SITREP-SETUP.md).
+
+Credit to Avi0n for MeshCore One, and to Stephen McGehee (KN4AM) for SitRepMapper and the
+SitRepNet forms. Like MeshCore One, this fork is licensed under the GPL-3.0.
+
+The original MeshCore One README follows.
+
+---
+
 # MeshCore One (MC1)
 
 A MeshCore client built for Apple devices in Swift.   

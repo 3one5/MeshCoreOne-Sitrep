@@ -6460,20 +6460,32 @@ public enum L10n {
       }
     }
     public enum Tak {
-      /// TAK settings: footer once the channel exists
+      /// TAK settings: footer once a channel exists
       public static let channelFooter = L10n.tr("Settings", "tak.channelFooter", fallback: "Teammates scan this code with their iPhone camera to join, or you can send them the link. Share it only with your team: anyone who has it can read the channel.")
-      /// TAK settings: channel section header
-      public static let channelHeader = L10n.tr("Settings", "tak.channelHeader", fallback: "iTAK Channel")
-      /// TAK settings: accessibility label for the QR code
-      public static let channelQRLabel = L10n.tr("Settings", "tak.channelQRLabel", fallback: "QR code for the iTAK channel")
-      /// TAK settings: caption under the channel QR code
-      public static let channelScanHint = L10n.tr("Settings", "tak.channelScanHint", fallback: "Scan to join iTAK")
-      /// TAK settings: create the private iTAK channel
-      public static let createChannel = L10n.tr("Settings", "tak.createChannel", fallback: "Create iTAK Channel")
-      /// TAK settings: footer before the channel exists
-      public static let createChannelFooter = L10n.tr("Settings", "tak.createChannelFooter", fallback: "Creates a private channel named iTAK with a new random key. One person on the team creates it and everyone else joins that one, so the whole team shares the same channel.")
+      /// TAK settings: chat channel section header
+      public static let channelHeader = L10n.tr("Settings", "tak.channelHeader", fallback: "Team Chat Channel")
+      /// TAK settings: accessibility label for a QR code. Placeholder is the channel name.
+      public static func channelQRLabel(_ p1: Any) -> String {
+        return L10n.tr("Settings", "tak.channelQRLabel", String(describing: p1), fallback: "QR code for the %@ channel")
+      }
+      /// TAK settings: caption under a channel QR code. Placeholder is the channel name.
+      public static func channelScanHint(_ p1: Any) -> String {
+        return L10n.tr("Settings", "tak.channelScanHint", String(describing: p1), fallback: "Scan to join %@")
+      }
+      /// TAK settings: create a private team channel. Placeholder is the channel name.
+      public static func createChannel(_ p1: Any) -> String {
+        return L10n.tr("Settings", "tak.createChannel", String(describing: p1), fallback: "Create %@ Channel")
+      }
+      /// TAK settings: chat channel footer before it exists
+      public static let createChannelFooter = L10n.tr("Settings", "tak.createChannelFooter", fallback: "iTAK group chat is sent on this private channel as plain text, so teammates can read it in any MeshCore app. One person creates it and everyone else joins theirs.")
+      /// TAK settings: data channel footer before it exists
+      public static let createDataChannelFooter = L10n.tr("Settings", "tak.createDataChannelFooter", fallback: "Positions and markers are sent on this private channel in a compact format, keeping chat clear. One person creates it and everyone else joins theirs.")
+      /// TAK settings: data channel section header
+      public static let dataChannelHeader = L10n.tr("Settings", "tak.dataChannelHeader", fallback: "Team Data Channel")
       /// TAK settings: export data package button
       public static let exportPackage = L10n.tr("Settings", "tak.exportPackage", fallback: "Export iTAK Data Package")
+      /// TAK settings: when the position was last sent
+      public static let lastSent = L10n.tr("Settings", "tak.lastSent", fallback: "Last Sent")
       /// TAK settings: no free channel slot
       public static let noFreeSlot = L10n.tr("Settings", "tak.noFreeSlot", fallback: "All channel slots on your radio are in use. Remove a channel and try again.")
       /// TAK settings: data package instructions
@@ -6482,14 +6494,24 @@ public enum L10n {
       public static let packageHeader = L10n.tr("Settings", "tak.packageHeader", fallback: "iTAK Setup")
       /// TAK settings: client used an outdated package
       public static let packageOutdated = L10n.tr("Settings", "tak.packageOutdated", fallback: "iTAK tried to connect with an old data package. Export a new one and import it in iTAK.")
+      /// TAK settings: position sharing footer
+      public static let positionFooter = L10n.tr("Settings", "tak.positionFooter", fallback: "While the TAK server is on, this phone's GPS position is sent on the team data channel when you have moved, and every 10 minutes when you haven't. Shorter intervals use more airtime on the mesh.")
+      /// TAK settings: position sharing section header
+      public static let positionHeader = L10n.tr("Settings", "tak.positionHeader", fallback: "My Position")
+      /// TAK settings: minimum time between position updates
+      public static let positionInterval = L10n.tr("Settings", "tak.positionInterval", fallback: "Send at Most Every")
       /// TAK settings: footer under the row in Maps settings
       public static let rowFooter = L10n.tr("Settings", "tak.rowFooter", fallback: "Connect iTAK on this phone to your MeshCore team.")
       /// TAK settings: server footer
-      public static let serverFooter = L10n.tr("Settings", "tak.serverFooter", fallback: "iTAK connects to this app on your phone. MeshCore contacts that share their location appear in iTAK as team members. Keep this app running in the background while you use iTAK; if iOS pauses it, iTAK disconnects until you open this app again.")
+      public static let serverFooter = L10n.tr("Settings", "tak.serverFooter", fallback: "iTAK connects to this app on your phone. Chat on the iTAK channel, team positions and markers on the iTAKdata channel, SitReps, and MeshCore contacts that share their location all appear in iTAK. Keep this app running in the background while you use iTAK.")
       /// TAK settings: server on/off
       public static let serverToggle = L10n.tr("Settings", "tak.serverToggle", fallback: "TAK Server")
-      /// TAK settings: share the channel link
-      public static let shareChannel = L10n.tr("Settings", "tak.shareChannel", fallback: "Share iTAK Channel")
+      /// TAK settings: share a channel link. Placeholder is the channel name.
+      public static func shareChannel(_ p1: Any) -> String {
+        return L10n.tr("Settings", "tak.shareChannel", String(describing: p1), fallback: "Share %@ Channel")
+      }
+      /// TAK settings: send this phone's position on the data channel
+      public static let sharePosition = L10n.tr("Settings", "tak.sharePosition", fallback: "Share My Position")
       /// TAK settings: number of connected TAK apps
       public static func statusConnected(_ p1: Any) -> String {
         return L10n.tr("Settings", "tak.statusConnected", String(describing: p1), fallback: "%@ connected")

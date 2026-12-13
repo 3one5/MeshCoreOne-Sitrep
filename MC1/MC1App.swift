@@ -144,6 +144,9 @@ struct MC1App: App {
         .onChange(of: appState.contactsVersion) { _, _ in
           TAKCoordinator.shared.contactsChanged()
         }
+        .onChange(of: appState.conversationsVersion) { _, _ in
+          TAKCoordinator.shared.messagesChanged()
+        }
         .onOpenURL { url in
           pendingExternalURL.submit(url, appState: appState)
         }

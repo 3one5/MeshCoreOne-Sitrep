@@ -9,8 +9,9 @@ struct TAKSettingsView: View {
   @Environment(\.appState) private var appState
   @Environment(\.appTheme) private var theme
 
-  @State private var itakChannel: ChannelDTO?
-  @State private var isCreatingChannel = false
+  @State private var chatChannel: ChannelDTO?
+  @State private var dataChannel: ChannelDTO?
+  @State private var creatingChannel: String?
   @State private var isPreparingPackage = false
   @State private var sharedFile: SharedFile?
   @State private var errorMessage: String?
@@ -22,7 +23,19 @@ struct TAKSettingsView: View {
     Form {
       serverSection
       dataPackageSection
-      channelSection
+      channelSection(
+        name: TAKCoordinator.chatChannelName,
+        channel: chatChannel,
+        header: L10n.Settings.Tak.channelHeader,
+        createFooter: L10n.Settings.Tak.createChannelFooter
+      )
+      positionSection
+      channelSection(
+        name: TAKCoordinator.dataChannelName,
+        channel: dataChannel,
+        header: L10n.Settings.Tak.dataChannelHeader,
+        createFooter: L10n.Settings.Tak.createDataChannelFooter
+      )
     }
     .themedCanvas(theme)
     .navigationTitle(L10n.Settings.Tak.title)
@@ -31,7 +44,7 @@ struct TAKSettingsView: View {
       ActivityView(activityItems: [file.url])
     }
     .task(id: appState.conversationsVersion) {
-      await loadChannel()
+      await loadChannels()
     }
   }
 
@@ -76,45 +89,75 @@ struct TAKSettingsView: View {
     .themedRowBackground(theme)
   }
 
-  @ViewBuilder
-  private var channelSection: some View {
+  private var positionSection: some View {
     Section {
-      if let itakChannel {
+      Toggle(L10n.Settings.Tak.sharePosition, isOn: Binding(
+        get: { coordinator.sharesPosition },
+        set: { coordinator.sharesPosition = $0 }
+      ))
+      Picker(L10n.Settings.Tak.positionInterval, selection: Binding(
+        get: { coordinator.positionInterval },
+        set: { coordinator.positionInterval = $0 }
+      )) {
+        ForEach(TAKCoordinator.positionIntervals, id: \.self) { interval in
+          Text(Duration.seconds(interval).formatted(.units(allowed: [.minutes, .seconds], width: .wide)))
+            .tag(interval)
+        }
+      }
+      .disabled(!coordinator.sharesPosition)
+      if let sentAt = coordinator.lastPositionSentAt {
+        LabeledContent(L10n.Settings.Tak.lastSent) {
+          Text(sentAt, format: .relative(presentation: .named))
+        }
+      }
+    } header: {
+      Text(L10n.Settings.Tak.positionHeader)
+    } footer: {
+      Text(L10n.Settings.Tak.positionFooter)
+    }
+    .themedRowBackground(theme)
+  }
+
+  private func channelSection(name: String, channel: ChannelDTO?, header: String, createFooter: String) -> some View {
+    Section {
+      if let channel {
         HStack {
           Spacer()
           VStack(spacing: 8) {
-            if let image = QRCodeGenerator.generate(from: channelURI(itakChannel)) {
+            if let image = QRCodeGenerator.generate(from: channelURI(channel)) {
               Image(uiImage: image)
                 .interpolation(.none)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 180, height: 180)
-                .accessibilityLabel(L10n.Settings.Tak.channelQRLabel)
+                .accessibilityLabel(L10n.Settings.Tak.channelQRLabel(name))
             }
-            Text(L10n.Settings.Tak.channelScanHint)
+            Text(L10n.Settings.Tak.channelScanHint(name))
               .font(.caption)
               .foregroundStyle(.secondary)
               .multilineTextAlignment(.center)
           }
           Spacer()
         }
-        ShareLink(item: channelURI(itakChannel)) {
-          TintedLabel(L10n.Settings.Tak.shareChannel, systemImage: "person.2.badge.plus")
+        ShareLink(item: channelURI(channel)) {
+          TintedLabel(L10n.Settings.Tak.shareChannel(name), systemImage: "person.2.badge.plus")
         }
       } else {
-        Button(action: createChannel) {
+        Button {
+          createChannel(named: name)
+        } label: {
           HStack {
-            TintedLabel(L10n.Settings.Tak.createChannel, systemImage: "plus.circle")
+            TintedLabel(L10n.Settings.Tak.createChannel(name), systemImage: "plus.circle")
             Spacer()
-            if isCreatingChannel { ProgressView() }
+            if creatingChannel == name { ProgressView() }
           }
         }
-        .disabled(isCreatingChannel || appState.connectedDevice == nil)
+        .disabled(creatingChannel != nil || appState.connectedDevice == nil)
       }
     } header: {
-      Text(L10n.Settings.Tak.channelHeader)
+      Text(header)
     } footer: {
-      Text(itakChannel == nil ? L10n.Settings.Tak.createChannelFooter : L10n.Settings.Tak.channelFooter)
+      Text(channel == nil ? createFooter : L10n.Settings.Tak.channelFooter)
     }
     .themedRowBackground(theme)
   }
@@ -134,13 +177,18 @@ struct TAKSettingsView: View {
 
   // MARK: - Actions
 
-  private func loadChannel() async {
+  private func loadChannels() async {
     guard let radioID = appState.currentRadioID,
           let channels = try? await appState.offlineDataStore?.fetchChannels(radioID: radioID) else {
-      itakChannel = nil
+      chatChannel = nil
+      dataChannel = nil
       return
     }
-    itakChannel = channels.first { $0.name.caseInsensitiveCompare(TAKCoordinator.channelName) == .orderedSame }
+    func named(_ name: String) -> ChannelDTO? {
+      channels.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+    }
+    chatChannel = named(TAKCoordinator.chatChannelName)
+    dataChannel = named(TAKCoordinator.dataChannelName)
   }
 
   private func exportDataPackage() {
@@ -155,15 +203,15 @@ struct TAKSettingsView: View {
     }
   }
 
-  private func createChannel() {
+  private func createChannel(named name: String) {
     guard let device = appState.connectedDevice,
           let channelService = appState.services?.channelService else {
       errorMessage = L10n.Chats.Chats.Error.noDeviceConnected
       return
     }
-    isCreatingChannel = true
+    creatingChannel = name
     Task {
-      defer { isCreatingChannel = false }
+      defer { creatingChannel = nil }
       do {
         let channels = try await appState.services?.dataStore.fetchChannels(radioID: device.radioID) ?? []
         guard let slot = AppState.firstFreeUserChannelSlot(
@@ -176,11 +224,11 @@ struct TAKSettingsView: View {
         try await channelService.setChannelWithSecret(
           radioID: device.radioID,
           index: slot,
-          name: TAKCoordinator.channelName,
+          name: name,
           secret: Self.randomSecret()
         )
         appState.refreshConversations()
-        await loadChannel()
+        await loadChannels()
       } catch {
         errorMessage = error.userFacingMessage
       }

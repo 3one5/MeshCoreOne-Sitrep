@@ -12,9 +12,10 @@ JS8Spotter MCForms format used by JS8Call operators:
   by severity or status, and drop off when they expire.
 - **Private SitRep channels**: turn on "Show SitReps on Map" for any channel, such as a
   private team channel, to read and send reports there as well as in `#sitrep`.
-- **iTAK on the same phone** (in progress): a built-in TAK server that iTAK connects to,
-  showing MeshCore contacts as team members, with a private `iTAK` team channel. Adapted
-  from Meshtastic's iOS TAK server.
+- **iTAK on the same phone**: a built-in TAK server that iTAK connects to. Team chat goes
+  over a private `iTAK` channel and team positions and markers over a private `iTAKdata`
+  channel, so locations never go out in public adverts. SitReps show up in iTAK too.
+  Adapted from Meshtastic's iOS TAK server.
 - **Download a State**: offline maps for a whole US state, Canadian province or
   Australian state in one tap.
 

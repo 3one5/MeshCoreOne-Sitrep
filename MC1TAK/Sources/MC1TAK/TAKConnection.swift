@@ -238,13 +238,6 @@ actor TAKConnection {
       return
     }
 
-    // Log raw XML for debugging (keepalives already filtered above)
-    if let xmlString = String(data: data, encoding: .utf8) {
-      // Logger.tak.debug("=== Received CoT XML (\(data.count) bytes) ===")
-      // Logger.tak.debug("\(xmlString)")
-      // Logger.tak.debug("=== End Raw XML ===")
-    }
-
     do {
       var cotMessage = try CoTMessage.parseData(data)
       // Preserve the original XML so the SDK compression path can use it

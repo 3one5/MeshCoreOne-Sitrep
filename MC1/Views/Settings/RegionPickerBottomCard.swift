@@ -12,9 +12,6 @@ struct RegionPickerBottomCard: View {
   let maximumHeight: CGFloat
 
   private static let largeDownloadThreshold: Int64 = 500_000_000
-  private static let overviewMaximumZoom = 4
-  private static let regionalMaximumZoom = 8
-  private static let localMaximumZoom = 11
   private static let contentSpacing: CGFloat = 12
   private static let cornerRadius: CGFloat = 12
   private static let bottomPadding: CGFloat = 4
@@ -60,13 +57,7 @@ struct RegionPickerBottomCard: View {
   }
 
   private func detailValue(for zoom: Int) -> String {
-    let tier = switch zoom {
-    case ...Self.overviewMaximumZoom: L10n.Settings.OfflineMaps.Detail.overview
-    case ...Self.regionalMaximumZoom: L10n.Settings.OfflineMaps.Detail.regional
-    case ...Self.localMaximumZoom: L10n.Settings.OfflineMaps.Detail.local
-    default: L10n.Settings.OfflineMaps.Detail.detailed
-    }
-    return L10n.Settings.OfflineMaps.Detail.value(tier, zoom.formatted())
+    OfflineMapDetail.label(forZoom: zoom)
   }
 
   private var footerContent: some View {

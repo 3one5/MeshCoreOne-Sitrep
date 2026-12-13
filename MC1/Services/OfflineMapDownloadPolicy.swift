@@ -103,6 +103,19 @@ enum OfflineMapDownloadPolicy {
     summary(in: bounds, minZoom: minZoom, maxZoom: maxZoom, layer: .base).permitsDownload
   }
 
+  /// Base-map detail levels that keep a download of `bounds` within the provider limit, lowest first.
+  static func permittedBaseMaximumZooms(in bounds: MLNCoordinateBounds) -> [Int] {
+    OfflineMapLayer.base.selectableMaximumZoom.filter { zoom in
+      summary(in: bounds, options: OfflineMapDownloadOptions(baseMaximumZoom: zoom, topographyMaximumZoom: nil))
+        .permitsDownload
+    }
+  }
+
+  /// The most detailed base-map level that keeps a download of `bounds` within the provider limit.
+  static func bestBaseMaximumZoom(in bounds: MLNCoordinateBounds) -> Int? {
+    permittedBaseMaximumZooms(in: bounds).last
+  }
+
   static func baseTileCount(in bounds: MLNCoordinateBounds) -> Int {
     summary(in: bounds, minZoom: Double(minimumZoom), maxZoom: Double(OfflineMapLayer.base.defaultMaximumZoom), layer: .base).baseTileCount
   }

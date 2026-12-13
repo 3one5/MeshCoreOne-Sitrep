@@ -2092,6 +2092,36 @@
 /* Storage section footer */
 "offlineMaps.storageFooter" = "Includes shared map data and database indexes. Region sizes do not add up to this total.";
 
+/* Download a State: sheet title */
+"offlineMaps.states.title" = "Download a State";
+
+/* Download a State: button/menu item that opens the state picker */
+"offlineMaps.states.downloadState" = "Download a State";
+
+/* Download a State: button/menu item that opens the drag-to-select area picker */
+"offlineMaps.states.selectAreaOnMap" = "Select Area on Map";
+
+/* Download a State: section header for the user's own state from radio region settings */
+"offlineMaps.states.suggested" = "Your Region";
+
+/* Download a State: search field placeholder */
+"offlineMaps.states.searchPrompt" = "Search states and provinces";
+
+/* Download a State: row subtitle. First placeholder is the detail label (e.g. "Local (zoom 11)"), second is the formatted size. */
+"offlineMaps.states.rowSummary" = "%@ · ~%@";
+
+/* Download a State: label for the estimated download size */
+"offlineMaps.states.estimatedSizeLabel" = "Estimated size";
+
+/* Download a State: footer under the detail picker */
+"offlineMaps.states.detailFooter" = "Detail starts at the most the map provider allows for this area. Lower detail downloads faster and uses less storage. For street-level detail around home, also download a smaller area with Select Area on Map.";
+
+/* Download a State: download button. Placeholder is the state name. */
+"offlineMaps.states.downloadButton" = "Download %@";
+
+/* Download a State: not enough storage */
+"offlineMaps.states.storageRemediation" = "Not enough storage on this device. Choose lower detail or free up space.";
+
 // MARK: - Backup & Restore
 
 /* Navigation title for backup & restore screen */

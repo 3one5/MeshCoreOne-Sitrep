@@ -5752,6 +5752,32 @@ public enum L10n {
         /// Topography
         public static let topo = L10n.tr("Settings", "offlineMaps.layer.topo", fallback: "Topography")
       }
+      public enum States {
+        /// Download a State: footer under the detail picker
+        public static let detailFooter = L10n.tr("Settings", "offlineMaps.states.detailFooter", fallback: "Detail starts at the most the map provider allows for this area. Lower detail downloads faster and uses less storage. For street-level detail around home, also download a smaller area with Select Area on Map.")
+        /// Download a State: download button. Placeholder is the state name.
+        public static func downloadButton(_ p1: Any) -> String {
+          return L10n.tr("Settings", "offlineMaps.states.downloadButton", String(describing: p1), fallback: "Download %@")
+        }
+        /// Download a State: button/menu item that opens the state picker
+        public static let downloadState = L10n.tr("Settings", "offlineMaps.states.downloadState", fallback: "Download a State")
+        /// Download a State: label for the estimated download size
+        public static let estimatedSizeLabel = L10n.tr("Settings", "offlineMaps.states.estimatedSizeLabel", fallback: "Estimated size")
+        /// Download a State: row subtitle. First placeholder is the detail label (e.g. "Local (zoom 11)"), second is the formatted size.
+        public static func rowSummary(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Settings", "offlineMaps.states.rowSummary", String(describing: p1), String(describing: p2), fallback: "%@ · ~%@")
+        }
+        /// Download a State: search field placeholder
+        public static let searchPrompt = L10n.tr("Settings", "offlineMaps.states.searchPrompt", fallback: "Search states and provinces")
+        /// Download a State: button/menu item that opens the drag-to-select area picker
+        public static let selectAreaOnMap = L10n.tr("Settings", "offlineMaps.states.selectAreaOnMap", fallback: "Select Area on Map")
+        /// Download a State: not enough storage
+        public static let storageRemediation = L10n.tr("Settings", "offlineMaps.states.storageRemediation", fallback: "Not enough storage on this device. Choose lower detail or free up space.")
+        /// Download a State: section header for the user's own state from radio region settings
+        public static let suggested = L10n.tr("Settings", "offlineMaps.states.suggested", fallback: "Your Region")
+        /// Download a State: sheet title
+        public static let title = L10n.tr("Settings", "offlineMaps.states.title", fallback: "Download a State")
+      }
     }
     public enum PathFallback {
       /// Switch that clears the known route after a timeout

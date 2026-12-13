@@ -6,6 +6,7 @@ struct OfflineMapSettingsView: View {
   @Environment(\.appState) private var appState
   @Environment(\.appTheme) private var theme
   @State private var showingRegionPicker = false
+  @State private var showingStatePicker = false
 
   var body: some View {
     Group {
@@ -15,10 +16,16 @@ struct OfflineMapSettingsView: View {
         } description: {
           Text(L10n.Settings.OfflineMaps.emptyDescription)
         } actions: {
-          Button(L10n.Settings.OfflineMaps.downloadRegion, systemImage: "arrow.down.circle") {
-            showingRegionPicker = true
+          VStack {
+            Button(L10n.Settings.OfflineMaps.States.downloadState, systemImage: "map.fill") {
+              showingStatePicker = true
+            }
+            .buttonStyle(.borderedProminent)
+            Button(L10n.Settings.OfflineMaps.States.selectAreaOnMap, systemImage: "arrow.down.circle") {
+              showingRegionPicker = true
+            }
+            .buttonStyle(.bordered)
           }
-          .buttonStyle(.bordered)
         }
       } else {
         List {
@@ -28,8 +35,13 @@ struct OfflineMapSettingsView: View {
         .themedCanvas(theme)
         .toolbar {
           ToolbarItem(placement: .primaryAction) {
-            Button(L10n.Settings.OfflineMaps.downloadRegion, systemImage: "plus") {
-              showingRegionPicker = true
+            Menu(L10n.Settings.OfflineMaps.downloadRegion, systemImage: "plus") {
+              Button(L10n.Settings.OfflineMaps.States.downloadState, systemImage: "map") {
+                showingStatePicker = true
+              }
+              Button(L10n.Settings.OfflineMaps.States.selectAreaOnMap, systemImage: "rectangle.dashed") {
+                showingRegionPicker = true
+              }
             }
           }
         }
@@ -38,6 +50,9 @@ struct OfflineMapSettingsView: View {
     .navigationTitle(L10n.Settings.OfflineMaps.title)
     .sheet(isPresented: $showingRegionPicker) {
       RegionPickerSheet()
+    }
+    .sheet(isPresented: $showingStatePicker) {
+      StatePickerSheet()
     }
     .onAppear { appState.offlineMapService.activateIfNeeded() }
   }

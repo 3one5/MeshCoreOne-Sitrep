@@ -1,0 +1,52 @@
+# SitRep fork: local setup
+
+This is a fork of [MeshCore One](https://github.com/Avi0n/MeshCoreOne) (GPL-3.0) that adds
+SitRepMapper-style situation reports. Work happens on feature branches; `main` tracks upstream.
+
+## One-time Mac setup
+
+1. Install the latest **Xcode** from the Mac App Store, open it once, and let it install components.
+2. Install Homebrew from <https://brew.sh> if you don't have it, then:
+   ```bash
+   brew install xcodegen swiftgen
+   ```
+3. In Xcode → Settings → Accounts, sign in with your Apple ID (a free account works for
+   installing on your own iPhone; builds expire after 7 days and must be re-run).
+
+## Build and run
+
+```bash
+cd ~/Documents/MeshCoreOne
+make generate        # creates dev.yml and MC1.xcodeproj
+open MC1.xcodeproj
+```
+
+In Xcode:
+
+1. Select the **MC1** project → **MC1** target → **Signing & Capabilities**, and choose your
+   team (your name, "Personal Team"). Do the same for the **MC1Widgets** target.
+   To avoid redoing this after each `make generate`, put your team ID in `dev.yml`:
+   ```yaml
+   settings:
+     base:
+       DEVELOPMENT_TEAM: "ABCDE12345"
+   ```
+2. Plug in your iPhone, pick it as the run destination, and press **Run** (⌘R).
+   First time only: on the iPhone, enable Settings → Privacy & Security → Developer Mode,
+   and trust your developer certificate under Settings → General → VPN & Device Management.
+
+Debug builds use the bundle ID `io.sitrepmesh.dev.app` so they install alongside the
+App Store version of MeshCore One.
+
+## Running the tests
+
+In Xcode: Product → Test (⌘U), or just the new tests:
+`MC1Tests/Services/StateMapAreasTests.swift` → click the diamond next to the struct.
+
+## What's been added
+
+- **Download a State** (Settings → Maps → Offline Maps → + → Download a State):
+  pick a US state, Canadian province or Australian state and it downloads the whole area at
+  the most detail that fits the map provider's 3,000-tile limit (zoom 11 for most US states,
+  ~25–70 MB). State boxes come from Natural Earth admin-1 boundaries; see
+  `MC1/Services/StateMapAreas.swift`.

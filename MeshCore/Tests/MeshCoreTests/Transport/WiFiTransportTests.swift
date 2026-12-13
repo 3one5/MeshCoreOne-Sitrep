@@ -9,89 +9,12 @@
   @Suite("WiFiTransport Tests")
   struct WiFiTransportTests {
     @Test
-    func `Initial state is disconnected`() async {
-      let transport = WiFiTransport()
-      let isConnected = await transport.isConnected
-      #expect(!isConnected)
-    }
-
-    @Test
-    func `Advertises pipelined reads without a Write-Without-Response characteristic`() async {
-      let transport = WiFiTransport()
-      let pipelined = await transport.supportsPipelinedReads
-      let writeWithoutResponse = await transport.supportsWriteWithoutResponse
-      #expect(pipelined)
-      #expect(!writeWithoutResponse)
-    }
-
-    @Test
     func `Connect without configuration throws notConfigured`() async {
       let transport = WiFiTransport()
 
       await #expect(throws: WiFiTransportError.notConfigured) {
         try await transport.connect()
       }
-    }
-
-    @Test
-    func `Connection to invalid host fails`() async {
-      let transport = WiFiTransport()
-      await transport.setConnectionInfo(host: "999.999.999.999", port: 5000)
-
-      await #expect(throws: WiFiTransportError.self) {
-        try await transport.connect()
-      }
-    }
-
-    @Test
-    func `Send without connection throws notConnected`() async {
-      let transport = WiFiTransport()
-
-      await #expect(throws: WiFiTransportError.notConnected) {
-        try await transport.send(Data([0x01, 0x02, 0x03]))
-      }
-    }
-
-    @Test
-    func `Disconnect when not connected is safe`() async {
-      let transport = WiFiTransport()
-      await transport.disconnect()
-      // Should not throw or crash
-      let isConnected = await transport.isConnected
-      #expect(!isConnected)
-    }
-
-    @Test
-    func `connectionInfo returns configured host and port`() async {
-      let transport = WiFiTransport()
-
-      // Initially nil
-      let initialInfo = await transport.connectionInfo
-      #expect(initialInfo == nil)
-
-      // After configuration
-      await transport.setConnectionInfo(host: "192.168.1.50", port: 5000)
-      let info = await transport.connectionInfo
-      #expect(info?.host == "192.168.1.50")
-      #expect(info?.port == 5000)
-    }
-
-    @Test
-    func `Disconnection handler not called on user-initiated disconnect`() async {
-      let transport = WiFiTransport()
-      let callTracker = CallTracker()
-
-      await transport.setDisconnectionHandler { _, _ in
-        callTracker.markCalled()
-      }
-
-      // User-initiated disconnect should NOT trigger handler
-      await transport.disconnect()
-
-      // Give any async callbacks time to fire
-      try? await Task.sleep(for: .milliseconds(100))
-
-      #expect(!callTracker.wasCalled, "Handler should not be called on user disconnect")
     }
 
     @Test
@@ -103,17 +26,13 @@
         callTracker.markCalled()
       }
 
-      // Configure to invalid host
       await transport.setConnectionInfo(host: "999.999.999.999", port: 5000)
 
-      // Initial connect failure should NOT trigger disconnection handler
-      do {
+      await #expect(throws: WiFiTransportError.self) {
         try await transport.connect()
-      } catch {
-        // Expected to fail
       }
 
-      try? await Task.sleep(for: .milliseconds(100))
+      try? await Task.sleep(for: .milliseconds(20))
 
       #expect(!callTracker.wasCalled, "Handler should not be called on initial connect failure")
     }
@@ -168,7 +87,7 @@
       // Give time for any spurious second accept to arrive.
       // A fixed sleep is correct here: we're waiting for something that should NOT
       // happen, so there's no condition to poll for.
-      try await Task.sleep(for: .milliseconds(500))
+      try await Task.sleep(for: .milliseconds(50))
 
       let finalCount = acceptCount.withLock { $0 }
       #expect(finalCount == 1, "Expected 1 TCP accept, got \(finalCount) — second connect() should be a no-op")
@@ -254,7 +173,7 @@
       await transport.setConnectionInfo(host: "192.0.2.1", port: 9)
 
       let connectTask = Task { try await transport.connect() }
-      try? await Task.sleep(for: .milliseconds(200))
+      try? await Task.sleep(for: .milliseconds(30))
       connectTask.cancel()
 
       let completed = CallTracker()

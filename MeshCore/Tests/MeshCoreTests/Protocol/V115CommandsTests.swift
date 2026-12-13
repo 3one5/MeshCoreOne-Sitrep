@@ -143,14 +143,6 @@ struct V115CommandsTests {
   }
 
   @Test
-  func `setDefaultFloodScope clear format`() {
-    let packet = PacketBuilder.setDefaultFloodScope(name: "", scopeKey: Data())
-
-    #expect(packet.count == 1, "Empty name + empty key encodes as single-byte clear")
-    #expect(packet[0] == 0x3F)
-  }
-
-  @Test
   func `setDefaultFloodScope truncates long name to 30 bytes`() {
     let longName = String(repeating: "A", count: 50)
     let key = Data(repeating: 0xCD, count: 16)
@@ -172,15 +164,10 @@ struct V115CommandsTests {
     #expect(packet[35] == 0, "Remaining key bytes are zero-padded")
   }
 
-  @Test
-  func `setDefaultFloodScope treats empty name as clear regardless of key`() {
-    // Firmware rejects n == 0 at MyMesh.cpp:1896. An empty name with a non-empty key
-    // would always fail; we normalise to the clear form instead of building a doomed packet.
-    let packet = PacketBuilder.setDefaultFloodScope(
-      name: "",
-      scopeKey: Data(repeating: 0xAA, count: 16)
-    )
-    #expect(packet == Data([0x3F]), "Empty name always clears, even with a non-empty key")
+  @Test(arguments: [Data(), Data(repeating: 0xAA, count: 16)])
+  func `setDefaultFloodScope treats empty name as clear regardless of key`(scopeKey: Data) {
+    let packet = PacketBuilder.setDefaultFloodScope(name: "", scopeKey: scopeKey)
+    #expect(packet == Data([0x3F]), "Empty name always clears")
   }
 
   @Test

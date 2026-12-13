@@ -10,6 +10,8 @@ JS8Spotter MCForms format used by JS8Call operators:
   `F!309 153422 DS[GRASS FIRE] GR[DM79MR] #LLRP`, so any MeshCore client can read them.
 - **SitReps on the map**: reports appear as pins with their grid square outlined, colored
   by severity or status, and drop off when they expire.
+- **Private SitRep channels**: turn on "Show SitReps on Map" for any channel, such as a
+  private team channel, to read and send reports there as well as in `#sitrep`.
 - **Download a State**: offline maps for a whole US state, Canadian province or
   Australian state in one tap.
 

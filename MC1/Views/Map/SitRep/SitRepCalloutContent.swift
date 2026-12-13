@@ -45,6 +45,12 @@ struct SitRepCalloutContent: View {
             Text(item.senderName)
           }
         }
+        if !item.channelName.isEmpty {
+          GridRow {
+            Text(L10n.Map.Sitrep.Callout.channel).foregroundStyle(.secondary)
+            Text(item.channelName)
+          }
+        }
         GridRow {
           Text(L10n.Map.Sitrep.Callout.reported).foregroundStyle(.secondary)
           Text(item.reportedAt, format: .relative(presentation: .named))

@@ -12,6 +12,12 @@ import Foundation
 public enum L10n {
   public enum Chats {
     public enum Sitrep {
+      public enum Settings {
+        /// SitRep channel setting: footer under the toggle
+        public static let footer = L10n.tr("Chats", "sitrep.settings.footer", fallback: "Reports sent in this channel appear on the map, and a New SitRep button appears in the chat. Only members of this channel can see them.")
+        /// SitRep channel setting: toggle in channel info
+        public static let toggle = L10n.tr("Chats", "sitrep.settings.toggle", fallback: "Show SitReps on Map")
+      }
       public enum Composer {
         /// SitRep composer: cancel button
         public static let cancel = L10n.tr("Chats", "sitrep.composer.cancel", fallback: "Cancel")
@@ -3065,6 +3071,8 @@ public enum L10n {
   public enum Map {
     public enum Sitrep {
       public enum Callout {
+        /// SitRep map callout: channel the report arrived on
+        public static let channel = L10n.tr("Map", "sitrep.callout.channel", fallback: "Channel")
         /// SitRep map callout: expiry row
         public static let expires = L10n.tr("Map", "sitrep.callout.expires", fallback: "Expires")
         /// SitRep map callout: sender row

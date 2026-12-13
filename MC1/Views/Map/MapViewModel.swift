@@ -57,6 +57,9 @@ final class MapViewModel {
   private var dataStoreProvider: @MainActor () -> PersistenceStore? = { nil }
   private var radioIDProvider: @MainActor () -> UUID? = { nil }
   private var localNodeNameProvider: @MainActor () -> String? = { nil }
+  private var sitRepChannelFilter: @MainActor (ChannelDTO) -> Bool = {
+    SitRep.isSitRepChannel(name: $0.name)
+  }
 
   private var dataStore: PersistenceStore? {
     dataStoreProvider()
@@ -101,11 +104,15 @@ final class MapViewModel {
   func configure(
     dataStore: @escaping @MainActor () -> PersistenceStore?,
     radioID: @escaping @MainActor () -> UUID?,
-    localNodeName: @escaping @MainActor () -> String? = { nil }
+    localNodeName: @escaping @MainActor () -> String? = { nil },
+    sitRepChannels: (@MainActor (ChannelDTO) -> Bool)? = nil
   ) {
     dataStoreProvider = dataStore
     radioIDProvider = radioID
     localNodeNameProvider = localNodeName
+    if let sitRepChannels {
+      sitRepChannelFilter = sitRepChannels
+    }
   }
 
   // MARK: - Load Map Data
@@ -335,11 +342,12 @@ final class MapViewModel {
 
   // MARK: - SitReps
 
-  /// Newest messages scanned for reports; older ones have almost always expired.
+  /// Newest messages scanned per channel; older ones have almost always expired.
   private static let sitRepMessageLimit = 500
   private var sitRepGeneration = 0
 
-  /// Reloads reports from the #sitrep channel. Cheap enough to run on every new message.
+  /// Reloads reports from every channel that carries SitReps (#sitrep by default, plus any
+  /// the user turned on in channel info). Cheap enough to run on every new message.
   func loadSitReps() async {
     sitRepGeneration += 1
     let generation = sitRepGeneration
@@ -348,20 +356,25 @@ final class MapViewModel {
       return
     }
     do {
-      let channels = try await dataStore.fetchChannels(radioID: radioID)
+      let channels = try await dataStore.fetchChannels(radioID: radioID).filter { sitRepChannelFilter($0) }
       guard generation == sitRepGeneration else { return }
-      guard let channel = channels.first(where: { SitRep.isSitRepChannel(name: $0.name) }) else {
-        applySitRepItems([])
-        return
+      var messages: [MessageDTO] = []
+      for channel in channels {
+        messages += try await dataStore.fetchMessages(
+          radioID: radioID,
+          channelIndex: channel.index,
+          limit: Self.sitRepMessageLimit,
+          offset: 0
+        )
+        guard generation == sitRepGeneration else { return }
       }
-      let messages = try await dataStore.fetchMessages(
-        radioID: radioID,
-        channelIndex: channel.index,
-        limit: Self.sitRepMessageLimit,
-        offset: 0
-      )
-      guard generation == sitRepGeneration else { return }
-      applySitRepItems(SitRepMapItem.items(from: messages, localNodeName: localNodeNameProvider(), now: now()))
+      let channelNames = Dictionary(channels.map { ($0.index, $0.name) }, uniquingKeysWith: { first, _ in first })
+      applySitRepItems(SitRepMapItem.items(
+        from: messages,
+        channelNames: channelNames,
+        localNodeName: localNodeNameProvider(),
+        now: now()
+      ))
     } catch {
       // Keep the reports already shown; the next message or refresh retries.
     }

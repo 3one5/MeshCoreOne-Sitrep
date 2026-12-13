@@ -65,7 +65,10 @@ In Xcode: Product → Test (⌘U), or just the new tests:
   builds an F!309 Map Pin or F!104 Check-in from pickers, fills the grid square from GPS and
   sends it in the SitRepMapper/JS8Spotter MCForms format, e.g.
   `F!309 153422 DS[GRASS FIRE] GR[DM79MR] #LLRP`.
-- **SitReps on the map** (`MC1/Views/Map/SitRep/`): reports in #sitrep appear as pins with a
+- **SitRep channels** (`MC1/State/SitRepChannelSettings.swift`): channel info has a
+  "Show SitReps on Map" switch. #sitrep is on by default; turn it on for a private or other
+  channel to map its reports and get the composer there too.
+- **SitReps on the map** (`MC1/Views/Map/SitRep/`): reports in SitRep channels appear as pins with a
   dashed grid-square outline, colored by severity (map pins) or status (check-ins). Tap for
   details. Expired reports drop off; a station's newer report replaces its older one.
 - **Format core** (`MC1Services/Sources/MC1Services/SitRep/`): MCForm definitions, parser and

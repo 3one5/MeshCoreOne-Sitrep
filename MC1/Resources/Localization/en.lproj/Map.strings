@@ -336,3 +336,6 @@
 
 /* SitRep map callout: report never expires */
 "sitrep.callout.never" = "Never";
+
+/* SitRep map callout: channel the report arrived on */
+"sitrep.callout.channel" = "Channel";

@@ -47,6 +47,13 @@ struct ChannelInfoSheet: View {
     _selectedFloodScope = State(initialValue: channel.floodScope)
   }
 
+  private var sitRepEnabled: Binding<Bool> {
+    Binding(
+      get: { SitRepChannelSettings.shared.isEnabled(channel) },
+      set: { SitRepChannelSettings.shared.setEnabled($0, for: channel) }
+    )
+  }
+
   var body: some View {
     NavigationStack {
       Form {
@@ -104,6 +111,14 @@ struct ChannelInfoSheet: View {
             showingRegionManagement = true
           }
         )
+
+        // SitRep Section: read reports from this channel onto the map
+        Section {
+          Toggle(L10n.Chats.Sitrep.Settings.toggle, isOn: sitRepEnabled)
+        } footer: {
+          Text(L10n.Chats.Sitrep.Settings.footer)
+        }
+        .themedRowBackground(theme)
 
         // QR Code Section (only for private channels with secrets)
         if channel.hasSecret, !channel.isPublicChannel {

@@ -9,6 +9,8 @@ struct SitRepMapItem: Identifiable, Equatable {
   let report: SitRepReport
   let grid: MaidenheadGrid
   let senderName: String
+  /// Channel the report arrived on, e.g. `#sitrep` or a private team channel.
+  let channelName: String
   /// From the report's datecode when present, otherwise when the message arrived.
   let reportedAt: Date
   /// `nil` means the report does not expire.
@@ -85,12 +87,20 @@ struct SitRepMapItem: Identifiable, Equatable {
   /// Parses channel messages into map items, newest first, dropping expired reports and
   /// reports superseded by a newer one from the same sender for the same thing.
   /// - Parameter localNodeName: Sender name for this radio's own outgoing messages.
-  static func items(from messages: [MessageDTO], localNodeName: String?, now: Date) -> [SitRepMapItem] {
+  /// - Parameter channelNames: Channel names by slot, used to label where each report came from.
+  static func items(
+    from messages: [MessageDTO],
+    channelNames: [UInt8: String] = [:],
+    localNodeName: String?,
+    now: Date
+  ) -> [SitRepMapItem] {
     var seen: Set<String> = []
     var items: [SitRepMapItem] = []
     let newestFirst = messages.sorted { $0.createdAt > $1.createdAt }
     for message in newestFirst {
-      guard let item = item(from: message, localNodeName: localNodeName, now: now) else { continue }
+      let channelName = message.channelIndex.flatMap { channelNames[$0] } ?? ""
+      guard let item = item(from: message, channelName: channelName, localNodeName: localNodeName, now: now)
+      else { continue }
       guard seen.insert(item.supersedeKey).inserted else { continue }
       if let expiresAt = item.expiresAt, expiresAt <= now { continue }
       items.append(item)
@@ -98,7 +108,12 @@ struct SitRepMapItem: Identifiable, Equatable {
     return items
   }
 
-  static func item(from message: MessageDTO, localNodeName: String?, now: Date) -> SitRepMapItem? {
+  static func item(
+    from message: MessageDTO,
+    channelName: String = "",
+    localNodeName: String?,
+    now: Date
+  ) -> SitRepMapItem? {
     guard let report = SitRepReport.parse(message.text),
           report.isValidForKnownForm,
           let grid = report.grid,
@@ -112,6 +127,7 @@ struct SitRepMapItem: Identifiable, Equatable {
       report: report,
       grid: grid,
       senderName: sender,
+      channelName: channelName,
       reportedAt: reportedAt,
       expiresAt: report.expirationDate(createdAt: reportedAt)
     )

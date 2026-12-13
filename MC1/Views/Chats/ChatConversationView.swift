@@ -145,10 +145,11 @@ struct ChatConversationView: View {
 
   // MARK: - Body
 
-  /// The public #sitrep channel gets a SitRep composer button.
+  /// Channels that carry SitReps (#sitrep by default, others by choice in channel info)
+  /// get a SitRep composer button.
   private var isSitRepChannel: Bool {
     guard case let .channel(channel) = conversationType else { return false }
-    return SitRep.isSitRepChannel(name: channel.name)
+    return SitRepChannelSettings.shared.isEnabled(channel)
   }
 
   @ViewBuilder

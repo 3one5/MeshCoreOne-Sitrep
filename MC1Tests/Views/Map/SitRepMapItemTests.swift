@@ -71,6 +71,17 @@ struct SitRepMapItemTests {
   }
 
   @Test
+  func `reports are labeled with the channel they arrived on`() throws {
+    let item = try #require(SitRepMapItem.items(
+      from: [Self.message("F!104 100 GR[DM79]")],
+      channelNames: [3: "Team Ops"],
+      localNodeName: nil,
+      now: Self.now
+    ).first)
+    #expect(item.channelName == "Team Ops")
+  }
+
+  @Test
   func `outgoing reports use this radio's name and severity sets the pin`() throws {
     let item = try #require(SitRepMapItem.items(
       from: [Self.message("F!309 154422 DS[GRASS FIRE] GR[DM79MR]", direction: .outgoing)],

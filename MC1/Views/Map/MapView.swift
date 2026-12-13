@@ -121,6 +121,10 @@ struct MapView: View {
         MapFilterPreferences.ensureMigrated(raw: &mapFilterRaw, host: .mainMap)
         viewModel.scheduleCoalescedReload(filter: mapFilter)
       }
+      .onChange(of: SitRepChannelSettings.shared.overrides) { _, _ in
+        // A channel was added to or removed from the SitRep channels.
+        Task { await viewModel.loadSitReps() }
+      }
       .onChange(of: appState.conversationsVersion) { _, _ in
         // New channel messages may carry SitRep reports.
         Task { await viewModel.loadSitReps() }
@@ -172,7 +176,8 @@ struct MapView: View {
     viewModel.configure(
       dataStore: { [appState] in appState.offlineDataStore },
       radioID: { [appState] in appState.currentRadioID },
-      localNodeName: { [appState] in appState.localNodeName }
+      localNodeName: { [appState] in appState.localNodeName },
+      sitRepChannels: { SitRepChannelSettings.shared.isEnabled($0) }
     )
   }
 

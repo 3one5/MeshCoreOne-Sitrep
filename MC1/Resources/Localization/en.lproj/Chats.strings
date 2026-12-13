@@ -1497,3 +1497,9 @@
 
 /* SitRep composer: send failure */
 "sitrep.composer.sendFailed" = "Couldn't send the report. Check that your radio is connected and try again.";
+
+/* SitRep channel setting: toggle in channel info */
+"sitrep.settings.toggle" = "Show SitReps on Map";
+
+/* SitRep channel setting: footer under the toggle */
+"sitrep.settings.footer" = "Reports sent in this channel appear on the map, and a New SitRep button appears in the chat. Only members of this channel can see them.";

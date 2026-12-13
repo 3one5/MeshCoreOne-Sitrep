@@ -182,10 +182,9 @@ struct ConnectionManagerTeardownTests {
       let powerOff = harness.track(Task { try await harness.manager.powerOffCurrentLink() })
       try await waitUntil("power off cleanup should park") {
         if gate.isWaiting { return true }
-        if clock.sleeperCount > 0 { clock.advanceToNextSleep() }
+        advancePowerOffWindowIfParked(clock)
         return false
       }
-      harness.manager.sessionClockForTesting = nil
       let baseline = await harness.radio.connectCount
       let replacement = harness.track(Task { try await harness.manager.connectViaBluetooth(peripheralID: UUID()) })
       try await waitUntil("replacement should be admitted") { harness.manager.connectionIntent.wantsConnection }
@@ -203,11 +202,12 @@ struct ConnectionManagerTeardownTests {
     let clock = TestClock()
     try await withHarness(sessionClock: clock) { harness in
       let powerOff = harness.track(Task { try await harness.manager.powerOffCurrentLink() })
-      try await waitUntilClockAdvances(clock, "power off reply window should elapse") {
-        harness.manager.connectionState == .disconnected
+      try await waitUntil("power off reply window should elapse") {
+        if harness.manager.connectionState == .disconnected { return true }
+        advancePowerOffWindowIfParked(clock)
+        return false
       }
       let token = try await powerOff.value
-      harness.manager.sessionClockForTesting = nil
       #expect(harness.manager.powerOffOwnsCleanup(token))
       await harness.radio.holdConnect()
       let replacement = harness.track(Task { try await harness.manager.connect(to: UUID(), forceReconnect: true) })
@@ -227,15 +227,16 @@ struct ConnectionManagerTeardownTests {
       await harness.radio.holdNextSendCompletion()
       let powerOff = harness.track(Task { try await harness.manager.powerOffCurrentLink() })
       try await waitUntil("power off send completion should park") { await harness.radio.sendCompletionIsHeld }
-      harness.manager.sessionClockForTesting = nil
       let previous = harness.manager.connectionRequestID
       let baseline = await harness.radio.connectCount
       let replacement = harness.track(Task { try await harness.manager.connect(to: UUID(), forceReconnect: true) })
       try await waitUntil("replacement should be admitted") { harness.manager.connectionRequestID != previous }
       #expect(await harness.radio.connectCount == baseline)
       await harness.radio.releaseSendCompletion()
-      try await waitUntilClockAdvances(clock, "power off should settle superseded") {
-        harness.manager.connectionState == .ready
+      try await waitUntil("power off should settle superseded") {
+        if harness.manager.connectionState == .ready { return true }
+        advancePowerOffWindowIfParked(clock)
+        return false
       }
       await #expect(throws: PowerOffSuperseded.self) { try await powerOff.value }
       _ = try await replacement.value
@@ -305,22 +306,19 @@ struct ConnectionManagerTeardownTests {
         modelContainer: container, defaults: defaults, stateMachine: stateMachine, transport: radio,
         pairing: AccessorySetupPairingService(accessorySetupKit: pairing), makeWiFiTransport: { radio }
       )
-      manager.sessionClockForTesting = sessionClock
+      if let sessionClock { manager.enqueueSessionClockForTesting(sessionClock) }
       let deviceID = UUID()
       let harness = Harness(manager: manager, radio: radio, deviceID: deviceID, suiteName: suite)
       do {
         if let sessionClock {
-          let connecting = Task { @MainActor in
+          _ = try await resultAdvancingMatchedSessionClock(sessionClock, observation: {
+            await sessionClockObservation(radio: radio, session: manager.session)
+          }) {
             if wifi {
-              _ = try await manager.connectViaWiFi(host: "radio.local", port: 4242)
-            } else {
-              _ = try await manager.connect(to: deviceID, forceReconnect: true)
+              return try await manager.connectViaWiFi(host: "radio.local", port: 4242)
             }
+            return try await manager.connect(to: deviceID, forceReconnect: true)
           }
-          try await waitUntilClockAdvances(sessionClock, "clocked teardown harness should connect") {
-            manager.connectionState == .ready
-          }
-          try await connecting.value
         } else if wifi {
           _ = try await manager.connectViaWiFi(host: "radio.local", port: 4242)
         } else {

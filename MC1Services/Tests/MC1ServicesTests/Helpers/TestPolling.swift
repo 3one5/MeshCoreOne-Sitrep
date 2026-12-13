@@ -103,7 +103,7 @@ func resultAdvancingMatchedSessionClock<T: Sendable>(
   return try slot.withLock { try $0!.get() }
 }
 
-private func advanceElapsedSessionTimeout(_ clock: TestClock, observation: SessionClockObservation) {
+func advanceElapsedSessionTimeout(_ clock: TestClock, observation: SessionClockObservation) {
   guard clock.sleeperCount > 0, let parked = clock.nextSleepDuration else { return }
   let configuration = SessionConfiguration.default
   let grace = Duration.seconds(configuration.channelPipelinePostDrainGrace)

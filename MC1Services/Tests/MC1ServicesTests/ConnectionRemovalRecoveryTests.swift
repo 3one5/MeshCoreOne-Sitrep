@@ -13,7 +13,8 @@ struct ConnectionRemovalRecoveryTests {
     internalDisconnect: Bool, unrelatedEndpoint: Bool
   ) async throws {
     let clock = TestClock()
-    let env = try ConnectionManagerRadioTestHarness(sessionClock: clock)
+    let env = try ConnectionManagerRadioTestHarness()
+    env.manager.enqueueSessionClockForTesting(clock)
     let removedKey = unrelatedEndpoint ? Data(repeating: 0xA8, count: 32) : env.wifi.publicKey
     let saved = DeviceDTO.testDevice(publicKey: removedKey, isActive: false).copy {
       $0.connectionMethods = [.wifi(host: "radio.test", port: 5123, displayName: nil)]
@@ -44,7 +45,6 @@ struct ConnectionRemovalRecoveryTests {
       }) {
         handshakeFinished.withLock { $0 }
       }
-      env.manager.sessionClockForTesting = nil
       let initialResult = await initial.result
       if case .success(.operational) = initialResult {
         Issue.record("The initial handshake must fail without acquiring identity")

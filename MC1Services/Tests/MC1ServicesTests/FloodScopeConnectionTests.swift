@@ -83,10 +83,14 @@ struct FloodScopeConnectionTests {
   @Test
   func `baseline reset timeout fails the candidate`() async throws {
     let clock = TestClock()
-    let harness = try ConnectionManagerRadioTestHarness(clock: clock, sessionClock: clock)
+    let sessionClock = TestClock()
+    let harness = try ConnectionManagerRadioTestHarness(clock: clock)
+    harness.manager.enqueueSessionClockForTesting(sessionClock, count: ConnectionManager.defaultConnectAttempts)
     await harness.ble.holdReplies(for: .setFloodScope)
     do {
-      _ = try await harness.resultAdvancingClock { try await harness.connect(.bluetooth) }
+      _ = try await harness.resultAdvancingClock(sessionClock: sessionClock, radio: harness.ble) {
+        try await harness.connect(.bluetooth)
+      }
       Issue.record("Baseline reset timeout left the candidate connected")
     } catch {
       #expect(harness.manager.services == nil)

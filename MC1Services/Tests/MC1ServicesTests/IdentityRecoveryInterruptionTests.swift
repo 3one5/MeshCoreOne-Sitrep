@@ -409,7 +409,7 @@ struct IdentityRecoveryInterruptionTests {
     clock: TestClock,
     radio: ConnectionTestRadioTransport
   ) async throws {
-    harness.manager.sessionClockForTesting = clock
+    harness.manager.enqueueSessionClockForTesting(clock)
     try await resultAdvancingMatchedSessionClock(clock, observation: {
       await sessionClockObservation(radio: radio, session: harness.manager.session)
     }) {
@@ -419,7 +419,6 @@ struct IdentityRecoveryInterruptionTests {
         try await harness.connectBluetooth()
       }
     }
-    harness.manager.sessionClockForTesting = nil
   }
 
   private func waitForLostImportReply(

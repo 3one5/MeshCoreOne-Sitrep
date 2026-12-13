@@ -36,7 +36,8 @@ struct ConnectionManagerAutonomousPortTests {
     let entry = sample.entry
     let outcome = sample.outcome
     let sessionClock = outcome == .failure ? TestClock() : nil
-    let env = try ConnectionManagerRadioTestHarness(sessionClock: sessionClock)
+    let env = try ConnectionManagerRadioTestHarness()
+    if let sessionClock { env.manager.enqueueSessionClockForTesting(sessionClock) }
     let bluetooth = ConnectionMethod.bluetooth(peripheralUUID: env.deviceID, displayName: nil)
     let wifi = ConnectionMethod.wifi(host: "saved.test", port: 5123, displayName: nil)
     let saved = DeviceDTO.testDevice(id: env.deviceID, isActive: false).copy {
@@ -55,7 +56,9 @@ struct ConnectionManagerAutonomousPortTests {
     var authFailures: [UUID] = []
     env.manager.onDeviceSynced = { snapshot, _ in synced.append(snapshot.generation) }
     env.manager.onAuthenticationFailure = { authFailures.append($0) }
+    var recoveryFinished = false
     let recovery = Task {
+      defer { recoveryFinished = true }
       switch entry {
       case .foreground: await env.manager.checkBLEConnectionHealth()
       case .savedWiFi: await env.manager.checkWiFiConnectionHealth()
@@ -80,9 +83,8 @@ struct ConnectionManagerAutonomousPortTests {
       await oldTransport.releaseReplies(for: .appStart)
       if let sessionClock {
         try await waitUntilClockAdvances(sessionClock, "superseded failure should settle") {
-          env.manager.connectionState == .ready && synced == [env.manager.currentConnection?.generation]
+          recoveryFinished
         }
-        env.manager.sessionClockForTesting = nil
       }
       await recovery.value
       let result = try await #require(replacement).value

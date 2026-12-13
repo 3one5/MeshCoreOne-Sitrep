@@ -60,7 +60,8 @@ struct ConnectionManagerFullSyncConsumptionTests {
     let type = sample.type
     let interruption = sample.interruption
     let clock = interruption == .handshakeFailure ? TestClock() : nil
-    let env = try ConnectionManagerRadioTestHarness(clock: clock, sessionClock: clock)
+    let sessionClock = interruption == .handshakeFailure ? TestClock() : nil
+    let env = try ConnectionManagerRadioTestHarness(clock: clock)
     let transport = type == .bluetooth ? env.ble : env.wifi
     var retirement: ConnectionRetirement?
     do {
@@ -69,6 +70,7 @@ struct ConnectionManagerFullSyncConsumptionTests {
         let attempts = type == .bluetooth
           ? (env.manager.hasSystemPairingRegistry ? ConnectionManager.defaultConnectAttempts : ConnectionManager.unverifiedConnectAttempts)
           : 1
+        if let sessionClock { env.manager.enqueueSessionClockForTesting(sessionClock, count: attempts) }
         await transport.rejectNext(.appStart, count: attempts)
       } else {
         env.manager.onConnectionReady = { _ in
@@ -79,7 +81,9 @@ struct ConnectionManagerFullSyncConsumptionTests {
       }
       let first: Result<ConnectionResult, Error>
       do {
-        first = try await .success(env.resultAdvancingClock { try await env.connect(type) })
+        first = try await .success(env.resultAdvancingClock(sessionClock: sessionClock, radio: transport) {
+          try await env.connect(type)
+        })
       } catch {
         first = .failure(error)
       }
@@ -89,8 +93,6 @@ struct ConnectionManagerFullSyncConsumptionTests {
         if case .failure = first { Issue.record("Retirement during readiness must return its handoff") }
         try #require(retirement != nil)
       }
-      // The replacement session uses the production clock so the pipeline grace sleep can finish.
-      env.manager.sessionClockForTesting = nil
       await retirement?.value
       let request = try #require(env.manager.desiredRequest)
       #expect(await contactReads(transport).isEmpty, "Neither interrupted setup may enter contact sync")

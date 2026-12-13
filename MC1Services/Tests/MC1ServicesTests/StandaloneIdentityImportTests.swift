@@ -100,7 +100,7 @@ struct StandaloneIdentityImportTests {
       }
       await harness.bluetooth.rejectNext(.appStart)
       let sessionClock = TestClock()
-      harness.manager.sessionClockForTesting = sessionClock
+      harness.manager.enqueueSessionClockForTesting(sessionClock)
       var failed = false
       let retryTask = Task { @MainActor in
         do {

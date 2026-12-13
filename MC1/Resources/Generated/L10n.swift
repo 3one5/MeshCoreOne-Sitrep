@@ -6480,6 +6480,8 @@ public enum L10n {
       public static let createChannelFooter = L10n.tr("Settings", "tak.createChannelFooter", fallback: "iTAK group chat is sent on this private channel as plain text, so teammates can read it in any MeshCore app. One person creates it and everyone else joins theirs.")
       /// TAK settings: data channel footer before it exists
       public static let createDataChannelFooter = L10n.tr("Settings", "tak.createDataChannelFooter", fallback: "Positions and markers are sent on this private channel in a compact format, keeping chat clear. One person creates it and everyone else joins theirs.")
+      /// TAK settings: shown while a team channel is being created
+      public static let creatingChannel = L10n.tr("Settings", "tak.creatingChannel", fallback: "Creating channel on your radio…")
       /// TAK settings: data channel section header
       public static let dataChannelHeader = L10n.tr("Settings", "tak.dataChannelHeader", fallback: "Team Data Channel")
       /// TAK settings: export data package button

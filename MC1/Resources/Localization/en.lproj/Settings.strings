@@ -2492,3 +2492,6 @@
 
 /* TAK settings: position sharing footer */
 "tak.positionFooter" = "While the TAK server is on, this phone's GPS position is sent on the team data channel when you have moved, and every 10 minutes when you haven't. Shorter intervals use more airtime on the mesh.";
+
+/* TAK settings: shown while a team channel is being created */
+"tak.creatingChannel" = "Creating channel on your radio…";

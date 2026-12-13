@@ -1,7 +1,10 @@
 import MC1Services
 import MC1TAK
 import Security
+import OSLog
 import SwiftUI
+
+private let channelLogger = Logger(subsystem: "com.mc1", category: "TAKSettings")
 
 /// Settings → Maps → TAK (iTAK): run the local TAK server, export the iTAK data package,
 /// and set up or share the team's private iTAK channel.
@@ -12,6 +15,8 @@ struct TAKSettingsView: View {
   @State private var chatChannel: ChannelDTO?
   @State private var dataChannel: ChannelDTO?
   @State private var creatingChannel: String?
+  /// Problem creating a channel, shown under that channel's button.
+  @State private var channelErrors: [String: String] = [:]
   @State private var isPreparingPackage = false
   @State private var sharedFile: SharedFile?
   @State private var errorMessage: String?
@@ -151,8 +156,18 @@ struct TAKSettingsView: View {
             Spacer()
             if creatingChannel == name { ProgressView() }
           }
+          .contentShape(Rectangle())
         }
-        .disabled(creatingChannel != nil || appState.connectedDevice == nil)
+        .disabled(creatingChannel != nil)
+        if creatingChannel == name {
+          Text(L10n.Settings.Tak.creatingChannel)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        } else if let problem = channelErrors[name] {
+          Text(problem)
+            .font(.footnote)
+            .foregroundStyle(.red)
+        }
       }
     } header: {
       Text(header)
@@ -204,9 +219,12 @@ struct TAKSettingsView: View {
   }
 
   private func createChannel(named name: String) {
+    channelErrors[name] = nil
+    channelLogger.info("Create \(name, privacy: .public) channel tapped")
     guard let device = appState.connectedDevice,
           let channelService = appState.services?.channelService else {
-      errorMessage = L10n.Chats.Chats.Error.noDeviceConnected
+      channelLogger.warning("No connected radio for creating \(name, privacy: .public)")
+      channelErrors[name] = L10n.Chats.Chats.Error.noDeviceConnected
       return
     }
     creatingChannel = name
@@ -214,23 +232,32 @@ struct TAKSettingsView: View {
       defer { creatingChannel = nil }
       do {
         let channels = try await appState.services?.dataStore.fetchChannels(radioID: device.radioID) ?? []
+        if channels.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+          channelLogger.info("\(name, privacy: .public) channel already exists")
+          await loadChannels()
+          return
+        }
         guard let slot = AppState.firstFreeUserChannelSlot(
           used: Set(channels.map(\.index)),
           maxChannels: device.maxChannels
         ) else {
-          errorMessage = L10n.Settings.Tak.noFreeSlot
+          channelLogger.warning("No free slot for \(name, privacy: .public): \(channels.count) of \(device.maxChannels) used")
+          channelErrors[name] = L10n.Settings.Tak.noFreeSlot
           return
         }
+        channelLogger.info("Creating \(name, privacy: .public) in slot \(slot)")
         try await channelService.setChannelWithSecret(
           radioID: device.radioID,
           index: slot,
           name: name,
           secret: Self.randomSecret()
         )
+        channelLogger.info("Created \(name, privacy: .public) in slot \(slot)")
         appState.refreshConversations()
         await loadChannels()
       } catch {
-        errorMessage = error.userFacingMessage
+        channelLogger.error("Creating \(name, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+        channelErrors[name] = error.userFacingMessage
       }
     }
   }

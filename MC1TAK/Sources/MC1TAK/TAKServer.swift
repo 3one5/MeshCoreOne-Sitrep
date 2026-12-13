@@ -133,7 +133,7 @@ public enum TAKServerError: LocalizedError, Sendable {
 @Observable
 public final class TAKServer {
   /// TAK's standard TLS streaming port.
-  public static let port: UInt16 = 8089
+  public nonisolated static let port: UInt16 = 8089
 
   public private(set) var isRunning = false
   public private(set) var clients: [TAKClient] = []

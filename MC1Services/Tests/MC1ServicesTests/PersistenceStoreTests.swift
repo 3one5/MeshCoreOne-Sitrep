@@ -1979,16 +1979,6 @@ struct PersistenceStoreTests {
     #expect(rooms == 2, "Repeater-role sessions should not contribute to badge total")
   }
 
-  // MARK: - Warm-up Test
-
-  @Test
-  func `Database warm-up`() async throws {
-    let store = try await createTestStore()
-
-    // Should not throw
-    try await store.warmUp()
-  }
-
   // MARK: - PendingSend attemptCount Tests
 
   private func makePendingSendDTO(

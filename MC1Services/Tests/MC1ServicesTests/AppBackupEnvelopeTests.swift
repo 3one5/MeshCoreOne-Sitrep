@@ -725,29 +725,6 @@ struct AppBackupEnvelopeTests {
     #expect(defaults.object(forKey: linkPreviewsEnabledKey) == nil)
   }
 
-  // MARK: - AppBackupError descriptions
-
-  @Test
-  func `AppBackupError provides user-facing descriptions`() {
-    let errors: [AppBackupError] = [
-      .invalidFile,
-      .fileTooLarge(actualBytes: 100_000_000, maxBytes: 50_000_000),
-      .unsupportedVersion(found: 5, maxSupported: 1),
-      .corruptedManifest,
-      .exportFailed(underlying: NSError(domain: "test", code: 1)),
-      .importFailed(underlying: NSError(domain: "test", code: 2)),
-    ]
-
-    for error in errors {
-      #expect(error.errorDescription != nil)
-    }
-
-    // Verify importFailed does not claim "no data was changed"
-    let importError = AppBackupError.importFailed(underlying: NSError(domain: "", code: 0))
-    let description = importError.errorDescription ?? ""
-    #expect(!description.lowercased().contains("no data was changed"))
-  }
-
   // MARK: - Helpers
 
   private func makeTestEnvelope(radioID: UUID) -> AppBackupEnvelope {

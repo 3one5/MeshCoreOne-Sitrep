@@ -6758,6 +6758,97 @@ struct BackupIntegrationTests {
     message.deduplicationKey = dedupKey
     return message
   }
+
+  @Test
+  func `ACK ownership stays local while the existing envelope round trips message history`() async throws {
+    let radioID = UUID()
+    let source = try await PersistenceStore.createTestDataStore(radioID: radioID)
+    let contact = ContactDTO.testContact(radioID: radioID)
+    try await source.saveContact(contact)
+    let message = MessageDTO.testDirectMessage(radioID: radioID, contactID: contact.id, ackCode: 123)
+    try await source.saveMessage(message)
+    let sentAt = Date()
+    let owner = PendingSendDTO(
+      envelope: DirectMessageEnvelope(messageID: message.id, contactID: contact.id, isSingleAttempt: true), radioID: radioID,
+      ackCodes: [Data([1, 2, 3, 4])], ackSentAt: sentAt, ackDeadline: sentAt.addingTimeInterval(60)
+    )
+    #expect(try await source.savePendingAcknowledgement(owner, replacingPendingSendID: nil))
+    let service = AppBackupService()
+    let exported = try await service.export(persistenceStore: source)
+    let envelope = try parseBackup(data: exported.data)
+    let json = try String(decoding: makeBackupJSONEncoder().encode(envelope), as: UTF8.self)
+    #expect(!json.contains("ackCodes"))
+    #expect(!json.contains("ackSentAt"))
+    #expect(!json.contains("ackDeadline"))
+    #expect(!json.contains("pendingSends"))
+    #expect(!json.contains("isSingleAttempt"))
+    #expect(envelope.messages.first?.id == message.id)
+    #expect(envelope.messages.first?.ackCode == 123)
+    let destination = try PersistenceStore(modelContainer: PersistenceStore.createContainer(inMemory: true))
+    _ = try await service.importBackup(envelope: envelope, into: destination)
+    #expect(try await destination.fetchMessage(id: message.id)?.ackCode == 123)
+    #expect(try await destination.fetchPendingSends(radioID: radioID).isEmpty)
+    #expect(try await source.fetchPendingSends(radioID: radioID).first?.ackCodes == owner.ackCodes)
+    #expect(try await source.fetchPendingSends(radioID: radioID).first?.isSingleAttempt == true)
+  }
+
+  @Test
+  func `metadata-only outgoing reaction import reports restored changes once`() async throws {
+    let radioID = UUID()
+    let destination = try await PersistenceStore.createTestDataStore(radioID: radioID)
+    let channel = ChannelDTO.testChannel(radioID: radioID)
+    try await destination.saveChannel(channel)
+    let target = MessageDTO.testChannelMessage(radioID: radioID, channelIndex: channel.index, text: "Target")
+    let reaction = MessageDTO.testChannelMessage(radioID: radioID, channelIndex: channel.index, text: "Reaction")
+    try await destination.saveMessage(target)
+    try await destination.saveMessage(reaction)
+    var backupReaction = reaction
+    backupReaction.reactionTargetMessageID = target.id
+    backupReaction.reactionSenderName = "Nate"
+
+    let suiteName = "test.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { UserDefaults().removePersistentDomain(forName: suiteName) }
+    var preferences = BackupUserDefaults()
+    preferences.hasCompletedOnboarding = true
+    preferences.selectedThemeID = "marine"
+    preferences.restore(to: defaults)
+    let envelope = AppBackupEnvelope.test(
+      devices: [.testDevice(id: radioID, radioID: radioID)],
+      channels: [channel], messages: [target, backupReaction], userDefaults: preferences
+    )
+    let service = AppBackupService()
+
+    let firstImportDefaults = try #require(UserDefaults(suiteName: suiteName))
+    let firstResult = try await service.importBackup(
+      envelope: envelope, into: destination, defaults: firstImportDefaults
+    )
+
+    #expect(firstResult.totalInserted == 0)
+    #expect(firstResult.messagesSkipped == 2)
+    #expect(firstResult.counts[.messages]?.merged == 1)
+    #expect(firstResult.totalMerged == 1)
+    #expect(firstResult.userDefaultsRestored == false)
+    #expect(firstResult.hasRestoredChanges)
+    let restored = try #require(try await destination.fetchMessage(id: reaction.id))
+    #expect(restored.reactionTargetMessageID == target.id)
+    #expect(restored.reactionSenderName == "Nate")
+
+    let secondImportDefaults = try #require(UserDefaults(suiteName: suiteName))
+    let secondResult = try await service.importBackup(
+      envelope: envelope, into: destination, defaults: secondImportDefaults
+    )
+
+    #expect(secondResult.totalInserted == 0)
+    #expect(secondResult.messagesSkipped == 2)
+    #expect(secondResult.counts[.messages]?.merged == 0)
+    #expect(secondResult.totalMerged == 0)
+    #expect(secondResult.userDefaultsRestored == false)
+    #expect(secondResult.hasRestoredChanges == false)
+    let unchanged = try #require(try await destination.fetchMessage(id: reaction.id))
+    #expect(unchanged.reactionTargetMessageID == target.id)
+    #expect(unchanged.reactionSenderName == "Nate")
+  }
 }
 
 private enum InjectedImportFailure: Error {

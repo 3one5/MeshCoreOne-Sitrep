@@ -44,7 +44,7 @@ struct ConnectionRemovalConfirmationTests {
     let saved = DeviceDTO.testDevice(publicKey: env.wifi.publicKey, isActive: false).copy {
       $0.connectionMethods = [.wifi(host: "radio.test", port: 5123, displayName: nil)]
     }
-    let gate = Gate()
+    let gate = MainActorTestGate()
     var connecting: Task<ConnectionResult, Error>?
     var removing: Task<Void, Error>?
     do {
@@ -59,12 +59,12 @@ struct ConnectionRemovalConfirmationTests {
       try await waitUntil { await env.wifi.sentData.contains { $0.first == CommandCode.appStart.rawValue } }
       let removal = Task { try await env.manager.deleteDevice(id: saved.id) }
       removing = removal
-      try await waitUntil { gate.entered }
+      try await waitUntil { gate.arrived }
       await env.wifi.releaseAllGates()
       let result = try await connect.value
       #expect(env.manager.isCurrent(result))
       #expect(try await env.manager.session?.getTime() != nil)
-      gate.release()
+      gate.open()
       if declined {
         await #expect(throws: DevicePairingError.self) { try await removal.value }
         #expect(env.manager.isCurrent(result))
@@ -78,7 +78,7 @@ struct ConnectionRemovalConfirmationTests {
         #expect(!env.manager.connectionIntent.wantsConnection)
       }
     } catch {
-      gate.release()
+      gate.open()
       await env.wifi.releaseAllGates()
       _ = await connecting?.result
       _ = await removing?.result
@@ -95,7 +95,7 @@ struct ConnectionRemovalConfirmationTests {
       $0.connectionMethods = [.bluetooth(peripheralUUID: $0.id, displayName: nil),
                               .wifi(host: "radio.test", port: 5123, displayName: nil)]
     }
-    let gate = Gate()
+    let gate = MainActorTestGate()
     var connecting: Task<ConnectionResult, Error>?
     var removing: Task<Void, Error>?
     do {
@@ -113,14 +113,14 @@ struct ConnectionRemovalConfirmationTests {
       try await waitUntil { await env.ble.sentData.contains { $0.first == CommandCode.getAutoAddConfig.rawValue } }
       let removal = Task { try await env.manager.deleteDevice(id: saved.id) }
       removing = removal
-      try await waitUntil { gate.entered }
+      try await waitUntil { gate.arrived }
       await env.ble.releaseAllGates()
       let result = try await connect.value
       #expect(env.manager.isCurrent(result))
       let rekeyed = try #require(try await env.manager.persistenceStore.fetchDevice(id: env.deviceID))
       #expect(rekeyed.radioID == saved.radioID)
       #expect(try await env.manager.persistenceStore.fetchDevice(id: saved.id) == nil)
-      gate.release()
+      gate.open()
       if declined {
         await #expect(throws: DevicePairingError.self) { try await removal.value }
         #expect(env.manager.isCurrent(result))
@@ -141,7 +141,7 @@ struct ConnectionRemovalConfirmationTests {
         #expect(observedTime.timeIntervalSince1970 > 0)
       }
     } catch {
-      gate.release()
+      gate.open()
       await env.ble.releaseAllGates()
       _ = await connecting?.result
       _ = await removing?.result
@@ -154,7 +154,7 @@ struct ConnectionRemovalConfirmationTests {
   @Test(arguments: [false, true])
   func `accepted old system removal preserves new request`(sameRadio: Bool) async throws {
     let env = try ConnectionManagerRadioTestHarness(sameRadio: false)
-    let gate = Gate()
+    let gate = MainActorTestGate()
     var removing: Task<Void, Error>?
     do {
       _ = try await env.connect(.wifi)
@@ -167,18 +167,18 @@ struct ConnectionRemovalConfirmationTests {
       env.pairing.beforeRemovalResult = { await gate.wait() }
       let removal = Task { try await env.manager.deleteDevice(id: first.device.id) }
       removing = removal
-      try await waitUntil { gate.entered }
+      try await waitUntil { gate.arrived }
       let next = try await env.connect(sameRadio ? .wifi : .bluetooth)
       let successor = try #require(env.manager.currentConnection)
       #expect(successor.requestID != first.requestID)
-      gate.release()
+      gate.open()
       try await removal.value
       #expect(env.manager.isCurrent(next))
       #expect(try await env.manager.persistenceStore.fetchDevice(id: successor.device.id)?.radioID == successor.device.radioID)
       let observedTime = try await successor.services.session.getTime()
       #expect(observedTime.timeIntervalSince1970 > 0)
     } catch {
-      gate.release()
+      gate.open()
       _ = await removing?.result
       await env.close()
       throw error
@@ -227,23 +227,5 @@ struct ConnectionRemovalConfirmationTests {
       throw error
     }
     await env.close()
-  }
-
-  @MainActor
-  private final class Gate {
-    private(set) var entered = false
-    private var released = false
-    private var continuation: CheckedContinuation<Void, Never>?
-    func wait() async {
-      entered = true
-      guard !released else { return }
-      await withCheckedContinuation { continuation = $0 }
-    }
-
-    func release() {
-      released = true
-      continuation?.resume()
-      continuation = nil
-    }
   }
 }

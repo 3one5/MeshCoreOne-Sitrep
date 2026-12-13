@@ -282,7 +282,7 @@ struct ConnectionManagerTeardownTests {
     let radio: ConnectionTestRadioTransport
     let deviceID: UUID
     let suiteName: String
-    private var gates: [Gate] = []
+    private var gates: [MainActorTestGate] = []
     private var cancellations: [() -> Void] = []
     private var joins: [() async -> Void] = []
 
@@ -334,8 +334,8 @@ struct ConnectionManagerTeardownTests {
       }
     }
 
-    func gate() -> Gate {
-      let gate = Gate(); gates.append(gate); return gate
+    func gate() -> MainActorTestGate {
+      let gate = MainActorTestGate(); gates.append(gate); return gate
     }
 
     func track<Success: Sendable, Failure: Error>(_ task: Task<Success, Failure>) -> Task<Success, Failure> {
@@ -358,29 +358,6 @@ struct ConnectionManagerTeardownTests {
         await join()
       }
       UserDefaults().removePersistentDomain(forName: suiteName)
-    }
-  }
-
-  @MainActor
-  private final class Gate {
-    private var waiters: [CheckedContinuation<Void, Never>] = []
-    private var isOpen = false
-    var isWaiting: Bool {
-      !waiters.isEmpty
-    }
-
-    func wait() async {
-      guard !isOpen else { return }
-      await withCheckedContinuation { waiters.append($0) }
-    }
-
-    func open() {
-      isOpen = true
-      let pending = waiters
-      waiters.removeAll()
-      for waiter in pending {
-        waiter.resume()
-      }
     }
   }
 }

@@ -15,23 +15,31 @@ SitRepMapper-style situation reports. Work happens on feature branches; `main` t
 
 ## Build and run
 
+The Makefile needs GNU Make 3.82+, but macOS ships 3.81, so run its steps directly:
+
 ```bash
 cd ~/Documents/MeshCoreOne
-make generate        # creates dev.yml and MC1.xcodeproj
+[ -f dev.yml ] || printf 'settings:\n  base:\n    DEVELOPMENT_TEAM: ""\n' > dev.yml
+xcodegen generate    # creates MC1.xcodeproj (re-run after pulling changes to project.yml)
 open MC1.xcodeproj
 ```
+
+Open **MC1.xcodeproj**, not the folder. Opening the folder gives a "Files" sidebar with no
+runnable scheme. Requires Xcode with the **iOS 27.1 SDK or newer**; older Xcode fails in
+`MapToolboxPlacement.swift` with "cannot infer key path type".
 
 In Xcode:
 
 1. Select the **MC1** project → **MC1** target → **Signing & Capabilities**, and choose your
    team (your name, "Personal Team"). Do the same for the **MC1Widgets** target.
-   To avoid redoing this after each `make generate`, put your team ID in `dev.yml`:
+   To avoid redoing this after each `xcodegen generate`, put your team ID in `dev.yml`:
    ```yaml
    settings:
      base:
        DEVELOPMENT_TEAM: "ABCDE12345"
    ```
-2. Plug in your iPhone, pick it as the run destination, and press **Run** (⌘R).
+2. Make sure the scheme (left of the destination) says **MC1**. Plug in your iPhone, pick it
+   (the **arm64** entry) as the run destination, and press **Run** (⌘R).
    First time only: on the iPhone, enable Settings → Privacy & Security → Developer Mode,
    and trust your developer certificate under Settings → General → VPN & Device Management.
 

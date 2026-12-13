@@ -32,6 +32,7 @@ public final class NotificationService {
   private let logger = Logger(subsystem: "com.mc1", category: "Notifications")
   @ObservationIgnored private let notificationDefaults: UserDefaults
   @ObservationIgnored private let systemOperations: SystemOperations
+  @ObservationIgnored private let badgeUpdateDebounce: Duration
 
   /// Whether notification permissions are authorized
   public private(set) var isAuthorized: Bool = false
@@ -126,9 +127,14 @@ public final class NotificationService {
     self.init(notificationDefaults: .standard, systemOperations: .live)
   }
 
-  public init(notificationDefaults: UserDefaults, systemOperations: SystemOperations) {
+  public init(
+    notificationDefaults: UserDefaults,
+    systemOperations: SystemOperations,
+    badgeUpdateDebounce: Duration = .milliseconds(100)
+  ) {
     self.notificationDefaults = notificationDefaults
     self.systemOperations = systemOperations
+    self.badgeUpdateDebounce = badgeUpdateDebounce
   }
 
   /// Sets up notification categories and checks current authorization status.
@@ -609,8 +615,6 @@ public final class NotificationService {
     return cachedPreferences ?? NotificationPreferences(defaults: notificationDefaults)
   }
 
-  private static let badgeUpdateDebounce: Duration = .milliseconds(100)
-
   /// Schedules a coalesced badge refresh without suspending the caller.
   public func scheduleBadgeUpdate(shouldPublish: @escaping @MainActor () -> Bool = { true }) {
     _ = enqueueBadgeUpdate(shouldPublish: shouldPublish)
@@ -634,8 +638,11 @@ public final class NotificationService {
 
   private func enqueueBadgeUpdate(shouldPublish: @escaping @MainActor () -> Bool) -> Task<Void, Never> {
     pendingBadgeUpdate?.cancel()
+    let debounce = badgeUpdateDebounce
     let update = Task {
-      try? await Task.sleep(for: Self.badgeUpdateDebounce)
+      if debounce > .zero {
+        try? await Task.sleep(for: debounce)
+      }
       guard !Task.isCancelled else { return }
       await performBadgeUpdate(shouldPublish: shouldPublish)
     }

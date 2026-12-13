@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 enum MeshSeqWaveTableBank {
   static let tableSize = 2048
@@ -84,17 +85,31 @@ enum MeshSeqWaveTableBank {
 }
 
 struct MeshSeqNoiseTable: Sendable {
+  private struct CacheKey: Hashable {
+    let length: Int
+    let deterministic: Bool
+  }
+
+  private static let cache = OSAllocatedUnfairLock<[CacheKey: [Float]]>(initialState: [:])
+
   let samples: [Float]
 
   init(sampleRate: Double, deterministic: Bool) {
     let length = max(1, Int((sampleRate * (deterministic ? 2.0 : 1.0)).rounded()))
+    let key = CacheKey(length: length, deterministic: deterministic)
+    if let cached = Self.cache.withLock({ $0[key] }) {
+      self.samples = cached
+      return
+    }
     var buffer = [Float](repeating: 0, count: length)
     var seed: UInt64 = deterministic ? 12345 : 67891
     for i in 0..<length {
       seed = (seed &* 1_103_515_245 &+ 12345) & 0x7FFF_FFFF
       buffer[i] = Float(Double(seed) / Double(0x3FFF_FFFF) - 1.0)
     }
-    self.samples = buffer
+    let frozen = buffer
+    Self.cache.withLock { $0[key] = frozen }
+    self.samples = frozen
   }
 }
 

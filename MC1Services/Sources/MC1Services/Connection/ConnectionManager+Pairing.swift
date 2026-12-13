@@ -200,7 +200,7 @@ public extension ConnectionManager {
       }
 
       if check < maxChecks {
-        try? await Task.sleep(for: interval)
+        try? await reconnectionClock.sleep(for: interval)
       }
     }
 

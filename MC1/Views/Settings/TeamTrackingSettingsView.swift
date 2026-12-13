@@ -11,7 +11,7 @@ struct TeamTrackingSettingsView: View {
   @Environment(\.appState) private var appState
   @Environment(\.appTheme) private var theme
 
-  @State private var privateChannels: [ChannelDTO] = []
+  @State private var channels: [ChannelDTO] = []
   @State private var newChannelName = TeamTracker.defaultChannelName
   @State private var isCreating = false
   @State private var createProblem: String?
@@ -43,7 +43,7 @@ struct TeamTrackingSettingsView: View {
         set: { tracker.channelName = $0 }
       )) {
         Text(L10n.Settings.Team.channelNone).tag(String?.none)
-        ForEach(privateChannels) { channel in
+        ForEach(channels) { channel in
           Text(channel.name).tag(String?.some(channel.name))
         }
         // Keep a chosen channel selectable while the radio's channel list loads.
@@ -54,7 +54,12 @@ struct TeamTrackingSettingsView: View {
     } header: {
       Text(L10n.Settings.Team.channelHeader)
     } footer: {
-      Text(L10n.Settings.Team.channelFooter)
+      if let selectedChannel, !Self.isPrivate(selectedChannel) {
+        Text(L10n.Settings.Team.openChannelWarning(selectedChannel.name))
+          .foregroundStyle(.orange)
+      } else {
+        Text(L10n.Settings.Team.channelFooter)
+      }
     }
     .themedRowBackground(theme)
   }
@@ -175,14 +180,15 @@ struct TeamTrackingSettingsView: View {
   // MARK: - Derived
 
   private var selectedChannel: ChannelDTO? {
-    privateChannels.first { tracker.isTeamChannel($0) }
+    channels.first { tracker.isTeamChannel($0) }
   }
 
   private func channelURI(_ channel: ChannelDTO) -> String {
     ChannelService.exportChannelURI(name: channel.name, secret: channel.secret, floodScope: channel.floodScope)
   }
 
-  /// Channels that only people with the key can read: not Public, not #hashtag channels.
+  /// Channels that only people with the key can read: not Public, not #hashtag channels,
+  /// whose keys anyone can get. Others can still be chosen, with a warning.
   static func isPrivate(_ channel: ChannelDTO) -> Bool {
     !channel.isPublicChannel && channel.hasSecret && !channel.name.hasPrefix("#")
   }
@@ -192,10 +198,10 @@ struct TeamTrackingSettingsView: View {
   private func loadChannels() async {
     guard let radioID = appState.currentRadioID,
           let channels = try? await appState.offlineDataStore?.fetchChannels(radioID: radioID) else {
-      privateChannels = []
+      channels = []
       return
     }
-    privateChannels = channels.filter { Self.isPrivate($0) }.sorted { $0.index < $1.index }
+    self.channels = channels.sorted { $0.index < $1.index }
   }
 
   private func createChannel() {

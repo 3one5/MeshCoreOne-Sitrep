@@ -2425,7 +2425,10 @@
 "team.channelNone" = "None";
 
 /* Team settings: channel section footer */
-"team.channelFooter" = "Positions are shared on this private channel. Everyone on the team picks the same channel; teammates appear on the map.";
+"team.channelFooter" = "Positions are shared on this channel. Everyone on the team picks the same channel; teammates appear on the map. A private channel keeps your position to your team.";
+
+/* Team settings: warning when a Public or #hashtag channel is chosen. Placeholder is the channel name. */
+"team.openChannelWarning" = "Anyone can join %@, so anyone on it can see your position. Use a private channel to keep it to your team.";
 
 /* Team settings: share section header */
 "team.shareHeader" = "Invite Teammates";

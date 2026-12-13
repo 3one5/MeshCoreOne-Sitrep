@@ -6473,7 +6473,7 @@ public enum L10n {
     }
     public enum Team {
       /// Team settings: channel section footer
-      public static let channelFooter = L10n.tr("Settings", "team.channelFooter", fallback: "Positions are shared on this private channel. Everyone on the team picks the same channel; teammates appear on the map.")
+      public static let channelFooter = L10n.tr("Settings", "team.channelFooter", fallback: "Positions are shared on this channel. Everyone on the team picks the same channel; teammates appear on the map. A private channel keeps your position to your team.")
       /// Team settings: channel section header
       public static let channelHeader = L10n.tr("Settings", "team.channelHeader", fallback: "Team Channel")
       /// Team settings: no team channel chosen
@@ -6502,6 +6502,10 @@ public enum L10n {
       public static let newChannelName = L10n.tr("Settings", "team.newChannelName", fallback: "Channel name")
       /// Team settings: no free channel slot
       public static let noFreeSlot = L10n.tr("Settings", "team.noFreeSlot", fallback: "All channel slots on your radio are in use. Remove a channel and try again.")
+      /// Team settings: warning when a Public or #hashtag channel is chosen. Placeholder is the channel name.
+      public static func openChannelWarning(_ p1: Any) -> String {
+        return L10n.tr("Settings", "team.openChannelWarning", String(describing: p1), fallback: "Anyone can join %@, so anyone on it can see your position. Use a private channel to keep it to your team.")
+      }
       /// Team settings: position section footer
       public static let positionFooter = L10n.tr("Settings", "team.positionFooter", fallback: "Your phone's GPS position is sent on the team channel after you move the chosen distance, no more often than the chosen interval. Resending while not moving keeps you from fading on teammates' maps. Shorter settings use more airtime. While sharing, the app keeps using location in the background.")
       /// Team settings: position section header

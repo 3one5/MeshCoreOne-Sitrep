@@ -1,5 +1,6 @@
 import Foundation
 @testable import MC1Services
+import SwiftData
 import Testing
 
 @Suite("PersistenceStore centered window & cursor paging")
@@ -48,23 +49,31 @@ struct PersistenceStoreSearchWindowTests {
 
   @Test
   func `deep 3000-message centered DM window returns bounded slice and exact flags`() async throws {
-    let store = try makeStore()
+    let container = try PersistenceStore.createContainer(inMemory: true)
+    let store = PersistenceStore(modelContainer: container)
     let radioID = UUID()
     let contactID = UUID()
 
     var ids: [UUID] = []
     ids.reserveCapacity(Self.deepHistoryCount)
+    let seedContext = ModelContext(container)
     for index in 1...Self.deepHistoryCount {
       let id = UUID()
       ids.append(id)
-      try await store.saveMessage(makeDM(
+      let timestamp = UInt32(index * 10)
+      seedContext.insert(Message(
         id: id,
         radioID: radioID,
         contactID: contactID,
         text: "msg-\(index)",
-        timestamp: UInt32(index * 10)
+        timestamp: timestamp,
+        createdAt: Date(timeIntervalSince1970: TimeInterval(timestamp)),
+        directionRawValue: MessageDirection.incoming.rawValue,
+        statusRawValue: MessageStatus.delivered.rawValue,
+        isRead: true
       ))
     }
+    try seedContext.save()
 
     let deepTargetID = ids[99]
     let deep = try #require(await store.fetchCenteredMessageWindow(

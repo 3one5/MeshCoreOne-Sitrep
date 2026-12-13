@@ -1,6 +1,7 @@
 import Foundation
 @testable import MC1Services
 import MeshCore
+import MeshCoreTestSupport
 import Testing
 
 @Suite("Standalone identity import")
@@ -98,13 +99,22 @@ struct StandaloneIdentityImportTests {
         lostReceipts.append(receipt)
       }
       await harness.bluetooth.rejectNext(.appStart)
-
-      await #expect(throws: (any Error).self) {
-        _ = try await harness.manager.retryIdentityImport(
-          confirmation: recovery,
-          privateKey: CanonicalIdentityFixture.privateKey
-        )
+      let sessionClock = TestClock()
+      harness.manager.sessionClockForTesting = sessionClock
+      var failed = false
+      let retryTask = Task { @MainActor in
+        do {
+          _ = try await harness.manager.retryIdentityImport(
+            confirmation: recovery,
+            privateKey: CanonicalIdentityFixture.privateKey
+          )
+        } catch {
+          failed = true
+        }
       }
+      try await waitUntilClockAdvances(sessionClock, "rejected rebuild should fail") { failed }
+      await retryTask.value
+      #expect(failed)
 
       #expect(lostReceipts.count == 1)
       #expect(harness.manager.services == nil)

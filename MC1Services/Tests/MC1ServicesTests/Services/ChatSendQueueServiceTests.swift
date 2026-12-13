@@ -108,9 +108,9 @@ struct ChatSendQueueServiceTests {
     )
 
     await service.hydrate()
-    // Give the drain time to call sendPendingDirectMessage and throw
-    // a transient transport error, parking inside withCooperativeTimeout.
-    try? await Task.sleep(for: .milliseconds(200))
+    try await waitUntil("transient error should park the drain on the trigger") {
+      await service.parkedDrainCountForTesting > 0
+    }
     let rowsMidFlight = try await store.fetchPendingSends(radioID: radioID)
     #expect(rowsMidFlight.count == 1,
             "transient error must not delete the row while suspended on the trigger")
@@ -718,7 +718,7 @@ struct ChatSendQueueServiceTests {
     continuation.yield(.disconnected)
     continuation.yield(.connected)
     continuation.yield(.syncing)
-    try await Task.sleep(for: .seconds(1))
+    try await Task.sleep(for: .milliseconds(50))
     let parkedRow = try await harness.dataStore.fetchPendingSends(radioID: harness.radioID)
       .first(where: { $0.messageID == harness.messageID })
     #expect(parkedRow?.attemptCount == 1, ".connected must not wake the drain during the sync window")
@@ -735,7 +735,7 @@ struct ChatSendQueueServiceTests {
     }
     continuation.yield(.ready)
     continuation.finish()
-    try await Task.sleep(for: .seconds(1))
+    try await Task.sleep(for: .milliseconds(50))
     let settledRow = try await harness.dataStore.fetchPendingSends(radioID: harness.radioID)
       .first(where: { $0.messageID == harness.messageID })
     #expect(settledRow?.attemptCount == 2, "duplicate ready states must not fire another trigger")

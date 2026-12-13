@@ -66,11 +66,12 @@ struct FloodScopeConnectionTests {
 
   @Test(arguments: [TransportType.bluetooth, TransportType.wifi])
   func `baseline reset rejection fails the candidate`(type: TransportType) async throws {
-    let harness = try ConnectionManagerRadioTestHarness()
+    let clock = TestClock()
+    let harness = try ConnectionManagerRadioTestHarness(clock: clock)
     let radio = radio(type, harness)
     await radio.rejectNext(.setFloodScope, count: ConnectionManager.defaultConnectAttempts)
     do {
-      _ = try await harness.connect(type)
+      _ = try await harness.resultAdvancingClock { try await harness.connect(type) }
       Issue.record("Baseline reset rejection left the candidate connected")
     } catch {
       #expect(harness.manager.services == nil)
@@ -82,7 +83,7 @@ struct FloodScopeConnectionTests {
   @Test
   func `baseline reset timeout fails the candidate`() async throws {
     let clock = TestClock()
-    let harness = try ConnectionManagerRadioTestHarness(sessionClock: clock)
+    let harness = try ConnectionManagerRadioTestHarness(clock: clock, sessionClock: clock)
     await harness.ble.holdReplies(for: .setFloodScope)
     do {
       _ = try await harness.resultAdvancingClock { try await harness.connect(.bluetooth) }
@@ -102,8 +103,12 @@ struct FloodScopeConnectionTests {
       try await waitUntil("baseline reset should be held") {
         await harness.ble.heldReplyCount(for: .setFloodScope) == 1
       }
-      _ = await harness.manager.disconnect(reason: .userInitiated)
+      let disconnecting = Task { await harness.manager.disconnect(reason: .userInitiated) }
+      try await waitUntil("disconnect should revoke the connection attempt") {
+        harness.manager.desiredRequest?.target == .disconnected
+      }
       await harness.ble.releaseReplies(for: .setFloodScope)
+      _ = await disconnecting.value
       _ = await connect.result
       #expect(harness.manager.services == nil)
       #expect(harness.manager.connectionState == .disconnected)

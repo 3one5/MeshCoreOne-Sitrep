@@ -63,13 +63,25 @@ struct MeshSeqReferenceParityTests {
   }
 
   @Test(.timeLimit(.minutes(2)))
-  func `rendered audio matches the frozen WebKit reference`() throws {
+  func `rendered audio matches the frozen WebKit reference`() async throws {
     let fixture = try SynthReferenceFile.load()
     try assertSineSpectrum(fixture)
     #expect(fixture.instruments.count == MeshSeqInstrumentTables.instrumentCount)
     #expect(fixture.drums.count == MeshSeqDrumPattern.soundCount)
-    var misses = instrumentMisses(fixture)
-    misses += drumMisses(fixture)
+    var misses = await withTaskGroup(of: [ParityMiss].self) { group in
+      let batchSize = 16
+      for start in stride(from: 0, to: fixture.instruments.count, by: batchSize) {
+        let end = min(start + batchSize, fixture.instruments.count)
+        let batch = Array(fixture.instruments[start..<end])
+        group.addTask { instrumentMisses(batch, fixture: fixture) }
+      }
+      group.addTask { drumMisses(fixture) }
+      var combined: [ParityMiss] = []
+      for await part in group {
+        combined.append(contentsOf: part)
+      }
+      return combined
+    }
     misses += try songMisses(fixture)
     let worst = misses.sorted { $0.excess > $1.excess }.prefix(ParityLimits.reportedMisses)
     let summary = worst.map(\.message).joined(separator: "\n")
@@ -142,9 +154,9 @@ private func assertSineSpectrum(_ fixture: SynthReferenceFile) throws {
   }
 }
 
-private func instrumentMisses(_ fixture: SynthReferenceFile) -> [ParityMiss] {
+private func instrumentMisses(_ entries: [SynthReferenceFile.InstrumentMetric], fixture: SynthReferenceFile) -> [ParityMiss] {
   var misses: [ParityMiss] = []
-  for entry in fixture.instruments {
+  for entry in entries {
     let recipe = MeshSeqInstrumentTables.recipe(for: entry.index)
     if entry.noise != recipe.isPitchedNoise {
       misses.append(ParityMiss(excess: 1, message: "instrument \(entry.index) noise flag"))
@@ -323,7 +335,7 @@ private func waveformLabel(_ waveform: MeshSeqWaveform) -> String {
   }
 }
 
-private struct ParityMiss {
+private struct ParityMiss: Sendable {
   let excess: Double
   let message: String
 }
@@ -536,10 +548,11 @@ private enum ReferenceSpectrum {
     var real = [Double](repeating: 0, count: fftSize)
     var imag = [Double](repeating: 0, count: fftSize)
     let offset = max(0, min(samples.count - 1, Int((offsetSeconds * sampleRate).rounded(.down))))
+    let window = hannWindow(length: fftSize)
     for index in 0..<fftSize {
       let sampleIndex = offset + index
       let sample = sampleIndex < samples.count ? Double(samples[sampleIndex]) : 0
-      real[index] = sample * hann(index, length: fftSize)
+      real[index] = sample * window[index]
     }
     transform(real: &real, imag: &imag)
     var energy = [Double](repeating: 0, count: edges.count + 1)
@@ -558,8 +571,16 @@ private enum ReferenceSpectrum {
     return energy.map { $0 / total }
   }
 
-  private static func hann(_ index: Int, length: Int) -> Double {
-    0.5 * (1 - cos((2 * Double.pi * Double(index)) / Double(length - 1)))
+  private static let cachedHann4096: [Double] = (0..<4096).map { index in
+    0.5 * (1 - cos((2 * Double.pi * Double(index)) / 4095.0))
+  }
+
+  private static func hannWindow(length: Int) -> [Double] {
+    if length == 4096 { return cachedHann4096 }
+    let denom = Double(length - 1)
+    return (0..<length).map { index in
+      0.5 * (1 - cos((2 * Double.pi * Double(index)) / denom))
+    }
   }
 
   private static func transform(real: inout [Double], imag: inout [Double]) {
@@ -610,7 +631,7 @@ private enum ReferenceSpectrum {
   }
 }
 
-private struct SynthReferenceFile: Decodable {
+private struct SynthReferenceFile: Decodable, Sendable {
   let sampleRate: Double
   let noteSeconds: Double
   let captureSeconds: Double
@@ -629,13 +650,13 @@ private struct SynthReferenceFile: Decodable {
   let drums: [DrumMetric]
   let songs: [SongMetric]
 
-  struct SineCheck: Decodable {
+  struct SineCheck: Decodable, Sendable {
     let frequency: Double
     let rmsDB: Double
     let bands: [Double]
   }
 
-  struct InstrumentMetric: Decodable {
+  struct InstrumentMetric: Decodable, Sendable {
     let index: Int
     let noise: Bool
     let rmsDB: Double
@@ -643,14 +664,14 @@ private struct SynthReferenceFile: Decodable {
     let bands: [Double]
   }
 
-  struct DrumMetric: Decodable {
+  struct DrumMetric: Decodable, Sendable {
     let index: Int
     let rmsDB: Double
     let peakDB: Double
     let bands: [Double]
   }
 
-  struct SongMetric: Decodable {
+  struct SongMetric: Decodable, Sendable {
     let name: String
     let text: String
     let headroom: Double

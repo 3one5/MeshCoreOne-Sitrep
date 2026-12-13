@@ -1,6 +1,7 @@
 import Foundation
 @testable import MC1Services
 import MeshCore
+import MeshCoreTestSupport
 import Testing
 
 @Suite("Identity import private runtime ownership")
@@ -161,7 +162,8 @@ struct IdentityImportPrivateRuntimeTests {
 
   @Test(arguments: [false, true])
   func `ordinary and standalone setup hydrate before wiring even when initial contacts fail`(standalone: Bool) async throws {
-    try await ConnectionRadioHandoffHarness.withHarness { harness in
+    let clock = TestClock()
+    try await ConnectionRadioHandoffHarness.withHarness(reconnectionClock: clock) { harness in
       if standalone { try await harness.connectBluetooth() }
       let sourceServices = harness.manager.services
       let store = harness.manager.persistenceStore
@@ -201,7 +203,7 @@ struct IdentityImportPrivateRuntimeTests {
       #expect(hydratedBeforeWiring)
       #expect(retainedWhileSyncing)
       #expect(pendingSettled)
-      try await waitUntil(timeout: .seconds(12), "ordinary retry should retain and recover the runtime") {
+      try await waitUntilClockAdvances(clock, timeout: .seconds(12), "ordinary retry should retain and recover the runtime") {
         harness.manager.connectionState == .ready
       }
       let laterIOWorks = try await harness.manager.services?.settingsService.getTime() != nil

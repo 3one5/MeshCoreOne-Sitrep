@@ -4,6 +4,7 @@
 import Foundation
 @testable import MC1Services
 @testable import MeshCore
+import MeshCoreTestSupport
 import os
 import Testing
 
@@ -313,12 +314,16 @@ struct ConnectionManagerPairingTests {
 
   @Test
   func `waitForOtherAppReconnection returns false after all checks`() async throws {
-    let (manager, mock) = try ConnectionManager.createForTesting()
+    let clock = TestClock()
+    let (manager, mock) = try ConnectionManager.createForTesting(reconnectionClock: clock)
     let deviceID = UUID()
 
     await mock.setStubbedIsDeviceConnectedToSystem(false)
 
-    let result = await manager.waitForOtherAppReconnection(deviceID)
+    var result: Bool?
+    let task = Task { @MainActor in result = await manager.waitForOtherAppReconnection(deviceID) }
+    try await waitUntilClockAdvances(clock, "other-app polling should exhaust") { result != nil }
+    await task.value
 
     #expect(result == false)
     let callCount = await mock.isDeviceConnectedToSystemCalls.count
@@ -327,16 +332,19 @@ struct ConnectionManagerPairingTests {
 
   @Test
   func `waitForOtherAppReconnection detects delayed reconnection`() async throws {
-    let (manager, mock) = try ConnectionManager.createForTesting()
+    let clock = TestClock()
+    let (manager, mock) = try ConnectionManager.createForTesting(reconnectionClock: clock)
     let deviceID = UUID()
 
-    // Return true on the 3rd call using a counter outside the actor
     let callCounter = Counter()
     await mock.setIsDeviceConnectedToSystemHandler { _ in
       callCounter.increment() >= 3
     }
 
-    let result = await manager.waitForOtherAppReconnection(deviceID)
+    var result: Bool?
+    let task = Task { @MainActor in result = await manager.waitForOtherAppReconnection(deviceID) }
+    try await waitUntilClockAdvances(clock, "other-app polling should detect connection") { result != nil }
+    await task.value
 
     #expect(result == true)
     let callCount = await mock.isDeviceConnectedToSystemCalls.count

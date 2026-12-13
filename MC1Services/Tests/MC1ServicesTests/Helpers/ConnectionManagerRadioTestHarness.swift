@@ -42,19 +42,22 @@ final class ConnectionManagerRadioTestHarness {
     manager.sessionClockForTesting = sessionClock
   }
 
-  /// Runs work whose command timeouts park on `sessionClock` and lets each parked timeout elapse.
+  /// Runs work whose delays/timeouts park on `clock` or `sessionClock` and lets each parked sleep elapse.
   func resultAdvancingClock<T: Sendable>(
     _ work: @escaping @MainActor @Sendable () async throws -> T
   ) async throws -> T {
-    guard let sessionClock else { return try await work() }
+    guard clock != nil || sessionClock != nil else { return try await work() }
     let slot = OSAllocatedUnfairLock<Result<T, Error>?>(initialState: nil)
     let task = Task { @MainActor in
       let outcome: Result<T, Error>
       do { outcome = try await .success(work()) } catch { outcome = .failure(error) }
       slot.withLock { $0 = outcome }
     }
-    try await waitUntilClockAdvances(sessionClock, timeout: .seconds(15), "clocked connection work should finish") {
-      slot.withLock { $0 != nil }
+    try await waitUntil(timeout: .seconds(15), "clocked connection work should finish") { [clock, sessionClock] in
+      if slot.withLock({ $0 != nil }) { return true }
+      if let clock, clock.sleeperCount > 0 { clock.advanceToNextSleep() }
+      if let sessionClock, sessionClock.sleeperCount > 0 { sessionClock.advanceToNextSleep() }
+      return false
     }
     task.cancel()
     return try slot.withLock { try $0!.get() }

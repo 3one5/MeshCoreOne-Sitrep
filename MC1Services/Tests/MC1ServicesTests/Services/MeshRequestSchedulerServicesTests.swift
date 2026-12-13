@@ -597,6 +597,10 @@ struct MeshRequestSchedulerServicesTests {
     try await waitUntil("background path discovery starts for flood-routed radioB") {
       await transport.sentData.contains { $0.first == CommandCode.pathDiscovery.rawValue }
     }
+    let discoveryTag = Data([0x55, 0x00, 0x00, 0x00])
+    await transport.simulateReceive(
+      Data([ResponseCode.messageSent.rawValue, 0]) + discoveryTag + Data([0, 0, 0, 0])
+    )
 
     // retiring cancels the in-flight background history sync deterministically.
     await roomServer.retire()

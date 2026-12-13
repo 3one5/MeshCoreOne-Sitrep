@@ -1,6 +1,7 @@
 import Foundation
 @testable import MC1Services
 @testable import MeshCore
+import MeshCoreTestSupport
 import os
 import Testing
 
@@ -17,7 +18,9 @@ struct ConnectionManagerRebuildResultPortTests {
 
   @Test(.timeLimit(.minutes(1)), arguments: Outcome.allCases)
   func `obsolete second rebuild cannot invoke manager exhaustion against a same-radio successor`(outcome: Outcome) async throws {
-    let env = try ConnectionManagerRadioTestHarness()
+    let clock = TestClock()
+    let sessionClock = TestClock()
+    let env = try ConnectionManagerRadioTestHarness(clock: clock, sessionClock: sessionClock)
     let deliveries = OSAllocatedUnfairLock<[Task<Void, Never>]>(initialState: [])
     var exhausted: [UUID] = []
     var replacement: Task<ConnectionResult, Error>?
@@ -39,7 +42,10 @@ struct ConnectionManagerRebuildResultPortTests {
       await env.ble.simulateReconnected()
       let completion = try #require(deliveries.withLock { $0.last })
       try await waitUntil(timeout: Self.secondRebuildArrivalTimeout, "the failed first rebuild must reach its held second capability result") {
-        await env.ble.heldReplyCount(for: .deviceQuery) == 1
+        if await env.ble.heldReplyCount(for: .deviceQuery) == 1 { return true }
+        if clock.sleeperCount > 0 { clock.advanceToNextSleep() }
+        if sessionClock.sleeperCount > 0 { sessionClock.advanceToNextSleep() }
+        return false
       }
       #expect(await env.ble.sentData.filter { $0.first == CommandCode.appStart.rawValue }.count == 3)
       let oldResource = try #require(env.manager.desiredRequest?.attempt?.resource)
@@ -52,10 +58,11 @@ struct ConnectionManagerRebuildResultPortTests {
       #expect(await env.wifi.connectCount == 0)
       if outcome == .cancellation { completion.cancel() }
       await env.ble.releaseReplies(for: .deviceQuery)
-      let result = try await #require(replacement).value
+      let replacementTask = try #require(replacement)
+      let result = try await env.resultAdvancingClock { try await replacementTask.value }
       let current = try #require(env.manager.currentConnection)
       let closes = await env.ble.disconnectCount
-      await completion.value
+      try await env.resultAdvancingClock { await completion.value }
       #expect(env.manager.isCurrent(result))
       #expect(env.manager.isCurrent(current))
       #expect(current.device.radioID == initial.device.radioID)
@@ -79,7 +86,9 @@ struct ConnectionManagerRebuildResultPortTests {
 
   @Test(.timeLimit(.minutes(1)))
   func `current retry exhaustion invokes manager cleanup and permits the next working connection`() async throws {
-    let env = try ConnectionManagerRadioTestHarness()
+    let clock = TestClock()
+    let sessionClock = TestClock()
+    let env = try ConnectionManagerRadioTestHarness(clock: clock, sessionClock: sessionClock)
     let deliveries = OSAllocatedUnfairLock<[Task<Void, Never>]>(initialState: [])
     var exhausted: [UUID] = []
     do {
@@ -97,7 +106,7 @@ struct ConnectionManagerRebuildResultPortTests {
       let cycle = try #require(env.manager.reconnectionCoordinator.currentCycle)
       await env.ble.simulateReconnected()
       let completion = try #require(deliveries.withLock { $0.last })
-      await completion.value
+      try await env.resultAdvancingClock { await completion.value }
       #expect(exhausted == [cycle.id])
       #expect(env.manager.consecutiveRebuildFailures == 1)
       #expect(env.manager.reconnectionCoordinator.currentCycle == nil)
@@ -106,6 +115,7 @@ struct ConnectionManagerRebuildResultPortTests {
       #expect(env.manager.isReconnectionWatchdogRunning)
       #expect(await env.ble.isConnected == false)
       #expect(await initial.services.session.subscriberCountForTest == 0)
+      env.manager.sessionClockForTesting = nil
       let next = try await env.connect(.wifi)
       #expect(env.manager.isCurrent(next))
       let current = try #require(env.manager.currentConnection)

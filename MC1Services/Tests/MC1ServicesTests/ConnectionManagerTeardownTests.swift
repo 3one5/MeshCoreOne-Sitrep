@@ -1,6 +1,7 @@
 import Foundation
 @testable import MC1Services
 import MeshCore
+import MeshCoreTestSupport
 import Testing
 
 @Suite("ConnectionManager teardown ownership")
@@ -174,11 +175,17 @@ struct ConnectionManagerTeardownTests {
 
   @Test
   func `power off retirement finishes before an admitted Bluetooth replacement dials`() async throws {
-    try await withHarness { harness in
+    let clock = TestClock()
+    try await withHarness(sessionClock: clock) { harness in
       let gate = harness.gate()
       harness.manager.testConnectionTeardownHandler = { await gate.wait() }
       let powerOff = harness.track(Task { try await harness.manager.powerOffCurrentLink() })
-      try await waitUntil("power off cleanup should park") { gate.isWaiting }
+      try await waitUntil("power off cleanup should park") {
+        if gate.isWaiting { return true }
+        if clock.sleeperCount > 0 { clock.advanceToNextSleep() }
+        return false
+      }
+      harness.manager.sessionClockForTesting = nil
       let baseline = await harness.radio.connectCount
       let replacement = harness.track(Task { try await harness.manager.connectViaBluetooth(peripheralID: UUID()) })
       try await waitUntil("replacement should be admitted") { harness.manager.connectionIntent.wantsConnection }
@@ -193,8 +200,14 @@ struct ConnectionManagerTeardownTests {
 
   @Test
   func `an admitted replacement revokes settled power off cleanup before session publication`() async throws {
-    try await withHarness { harness in
-      let token = try await harness.manager.powerOffCurrentLink()
+    let clock = TestClock()
+    try await withHarness(sessionClock: clock) { harness in
+      let powerOff = harness.track(Task { try await harness.manager.powerOffCurrentLink() })
+      try await waitUntilClockAdvances(clock, "power off reply window should elapse") {
+        harness.manager.connectionState == .disconnected
+      }
+      let token = try await powerOff.value
+      harness.manager.sessionClockForTesting = nil
       #expect(harness.manager.powerOffOwnsCleanup(token))
       await harness.radio.holdConnect()
       let replacement = harness.track(Task { try await harness.manager.connect(to: UUID(), forceReconnect: true) })
@@ -209,16 +222,21 @@ struct ConnectionManagerTeardownTests {
 
   @Test
   func `admitting a replacement revokes unsettled power off and drains its actual send first`() async throws {
-    try await withHarness { harness in
+    let clock = TestClock()
+    try await withHarness(sessionClock: clock) { harness in
       await harness.radio.holdNextSendCompletion()
       let powerOff = harness.track(Task { try await harness.manager.powerOffCurrentLink() })
       try await waitUntil("power off send completion should park") { await harness.radio.sendCompletionIsHeld }
+      harness.manager.sessionClockForTesting = nil
       let previous = harness.manager.connectionRequestID
       let baseline = await harness.radio.connectCount
       let replacement = harness.track(Task { try await harness.manager.connect(to: UUID(), forceReconnect: true) })
       try await waitUntil("replacement should be admitted") { harness.manager.connectionRequestID != previous }
       #expect(await harness.radio.connectCount == baseline)
       await harness.radio.releaseSendCompletion()
+      try await waitUntilClockAdvances(clock, "power off should settle superseded") {
+        harness.manager.connectionState == .ready
+      }
       await #expect(throws: PowerOffSuperseded.self) { try await powerOff.value }
       _ = try await replacement.value
       #expect(harness.manager.connectionState == .ready)
@@ -248,8 +266,12 @@ struct ConnectionManagerTeardownTests {
     }
   }
 
-  private func withHarness(wifi: Bool = false, _ body: (Harness) async throws -> Void) async throws {
-    let harness = try await Harness.make(wifi: wifi)
+  private func withHarness(
+    wifi: Bool = false,
+    sessionClock: TestClock? = nil,
+    _ body: (Harness) async throws -> Void
+  ) async throws {
+    let harness = try await Harness.make(wifi: wifi, sessionClock: sessionClock)
     do { try await body(harness) } catch { await harness.finish(); throw error }
     await harness.finish()
   }
@@ -271,7 +293,7 @@ struct ConnectionManagerTeardownTests {
       self.suiteName = suiteName
     }
 
-    static func make(wifi: Bool) async throws -> Harness {
+    static func make(wifi: Bool, sessionClock: TestClock? = nil) async throws -> Harness {
       let suite = "test.teardown.\(UUID().uuidString)"
       let defaults = try #require(UserDefaults(suiteName: suite))
       let container = try PersistenceStore.createContainer(inMemory: true)
@@ -283,10 +305,23 @@ struct ConnectionManagerTeardownTests {
         modelContainer: container, defaults: defaults, stateMachine: stateMachine, transport: radio,
         pairing: AccessorySetupPairingService(accessorySetupKit: pairing), makeWiFiTransport: { radio }
       )
+      manager.sessionClockForTesting = sessionClock
       let deviceID = UUID()
       let harness = Harness(manager: manager, radio: radio, deviceID: deviceID, suiteName: suite)
       do {
-        if wifi {
+        if let sessionClock {
+          let connecting = Task { @MainActor in
+            if wifi {
+              _ = try await manager.connectViaWiFi(host: "radio.local", port: 4242)
+            } else {
+              _ = try await manager.connect(to: deviceID, forceReconnect: true)
+            }
+          }
+          try await waitUntilClockAdvances(sessionClock, "clocked teardown harness should connect") {
+            manager.connectionState == .ready
+          }
+          try await connecting.value
+        } else if wifi {
           _ = try await manager.connectViaWiFi(host: "radio.local", port: 4242)
         } else {
           _ = try await manager.connect(to: deviceID, forceReconnect: true)

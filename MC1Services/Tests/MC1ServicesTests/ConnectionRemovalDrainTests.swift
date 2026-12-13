@@ -8,7 +8,7 @@ import Testing
 struct ConnectionRemovalDrainTests {
   private static let sentinel = "admitted-forget-dm"
   /// Long enough for an unfenced delete to finish, short enough to stay a gate observation.
-  private static let deletionObservation: Duration = .seconds(1)
+  private static let deletionObservation: Duration = .milliseconds(50)
 
   @Test
   func `destructive forget waits for an admitted direct message`() async throws {

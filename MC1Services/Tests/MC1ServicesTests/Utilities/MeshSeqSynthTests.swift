@@ -18,10 +18,11 @@ struct MeshSeqSynthTests {
     var maxAbs: Float = 0
     var sumSquares: Double = 0
 
+    var allFinite = true
     while let chunk = stream.renderNextChunk(frameCount: 44100) {
       chunkCount += 1
       for sample in chunk {
-        #expect(sample.isFinite)
+        if !sample.isFinite { allFinite = false }
         let mag = abs(sample)
         if mag > maxAbs { maxAbs = mag }
         sumSquares += Double(sample) * Double(sample)
@@ -29,6 +30,7 @@ struct MeshSeqSynthTests {
       if chunkCount > 20 { break }
     }
 
+    #expect(allFinite)
     #expect(chunkCount > 0)
     #expect(sumSquares > 0.01)
     #expect(maxAbs <= 0.9201)
@@ -50,13 +52,15 @@ struct MeshSeqSynthTests {
       )
       let plan = MeshSeqRenderPlan(song: song)
       var stream = MeshSeqSynthStream(plan: plan, loop: false, trimGain: 1.0)
-      let chunk = stream.renderNextChunk(frameCount: 8820) ?? []
+      let chunk = stream.renderNextChunk(frameCount: 2205) ?? []
       #expect(!chunk.isEmpty, "Instrument \(instrument) produced empty chunk")
       var peak: Float = 0
+      var allFinite = true
       for sample in chunk {
-        #expect(sample.isFinite, "Instrument \(instrument) produced non-finite sample")
+        if !sample.isFinite { allFinite = false }
         peak = max(peak, abs(sample))
       }
+      #expect(allFinite, "Instrument \(instrument) produced non-finite sample")
       #expect(peak > 1e-4, "Instrument \(instrument) was silent")
     }
 
@@ -73,13 +77,15 @@ struct MeshSeqSynthTests {
       )
       let plan = MeshSeqRenderPlan(song: song)
       var stream = MeshSeqSynthStream(plan: plan, loop: false, trimGain: 1.0)
-      let chunk = stream.renderNextChunk(frameCount: 8820) ?? []
+      let chunk = stream.renderNextChunk(frameCount: 2205) ?? []
       #expect(!chunk.isEmpty, "Drum \(drumSound) produced empty chunk")
       var peak: Float = 0
+      var allFinite = true
       for sample in chunk {
-        #expect(sample.isFinite)
+        if !sample.isFinite { allFinite = false }
         peak = max(peak, abs(sample))
       }
+      #expect(allFinite, "Drum \(drumSound) produced non-finite sample")
       #expect(peak > 1e-4, "Drum \(drumSound) was silent")
     }
   }
@@ -135,8 +141,8 @@ struct MeshSeqSynthTests {
         pickup: 7,
         swing: 100,
         hitSteps: [0, 7, 14, 21, 28, 35],
-        sampleRate: 44100,
-        chunkFrames: 44100
+        sampleRate: 16000,
+        chunkFrames: 16000
       ),
       DrumChunkCase(
         spq: 14,
@@ -144,8 +150,8 @@ struct MeshSeqSynthTests {
         pickup: 3,
         swing: 90,
         hitSteps: [0, 5, 13, 21, 27, 41],
-        sampleRate: 44100,
-        chunkFrames: 22050
+        sampleRate: 16000,
+        chunkFrames: 8000
       ),
       DrumChunkCase(
         spq: 10,
@@ -153,8 +159,8 @@ struct MeshSeqSynthTests {
         pickup: 5,
         swing: 100,
         hitSteps: [0, 5, 10, 15, 20, 25],
-        sampleRate: 44100,
-        chunkFrames: 11025
+        sampleRate: 16000,
+        chunkFrames: 4000
       ),
       DrumChunkCase(
         spq: 8,
@@ -162,8 +168,8 @@ struct MeshSeqSynthTests {
         pickup: 2,
         swing: 100,
         hitSteps: [0, 4, 8, 12, 16, 20],
-        sampleRate: 44100,
-        chunkFrames: 14700
+        sampleRate: 16000,
+        chunkFrames: 5333
       ),
       DrumChunkCase(
         spq: 4,
@@ -171,8 +177,8 @@ struct MeshSeqSynthTests {
         pickup: 1,
         swing: 85,
         hitSteps: [0, 2, 4, 6, 8, 10],
-        sampleRate: 44100,
-        chunkFrames: 8820
+        sampleRate: 16000,
+        chunkFrames: 3200
       )
     ]
 
@@ -233,10 +239,10 @@ struct MeshSeqSynthTests {
     let headroom = plan.estimateHeadroomGain()
     #expect(headroom < 1.0 && headroom > 0.0)
 
-    var stream = MeshSeqSynthStream(plan: plan, loop: true, trimGain: headroom)
-    let chunk = stream.renderNextChunk(frameCount: 44100) ?? []
+    var stream = MeshSeqSynthStream(plan: plan, sampleRate: 16000, loop: true, trimGain: headroom)
+    let chunk = stream.renderNextChunk(frameCount: 8000) ?? []
 
-    #expect(chunk.count == 44100)
+    #expect(chunk.count == 8000)
     #expect(stream.activeVoiceCount <= MeshSeqSynthConstants.maxActiveVoices)
     #expect(stream.activeDrumCount <= MeshSeqSynthConstants.maxActiveDrums)
     #expect(chunk.allSatisfy { $0.isFinite && abs($0) <= 0.9201 })

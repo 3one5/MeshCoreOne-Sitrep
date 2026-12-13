@@ -4,6 +4,7 @@
 import Foundation
 @testable import MC1Services
 import MeshCore
+import MeshCoreTestSupport
 import Testing
 
 @Suite("Removal confirmation identity boundaries")
@@ -11,7 +12,8 @@ import Testing
 struct ConnectionRemovalConfirmationTests {
   @Test
   func `reset cleanup persists across declined system removal`() async throws {
-    let env = try ConnectionManagerRadioTestHarness()
+    let clock = TestClock()
+    let env = try ConnectionManagerRadioTestHarness(clock: clock)
     do {
       _ = try await env.connect(.bluetooth)
       let device = try #require(env.manager.connectedDevice)
@@ -19,7 +21,9 @@ struct ConnectionRemovalConfirmationTests {
       env.pairing.isSessionActive = true
       env.pairing.setPairedAccessories([ASAccessory(bluetoothIdentifier: device.id, displayName: "Reset radio")])
       env.pairing.removeAccessoryError = DevicePairingError.cancelled
-      await #expect(throws: DevicePairingError.cancelled) { try await env.manager.factoryResetAndEraseRadio(context) }
+      await #expect(throws: DevicePairingError.cancelled) {
+        try await env.resultAdvancingClock { try await env.manager.factoryResetAndEraseRadio(context) }
+      }
       let target = try #require(try await env.manager.persistenceStore.fetchPendingRadioErases().first)
       #expect(target.radioID == device.radioID)
       #expect(try await env.manager.persistenceStore.fetchDevice(id: device.id) != nil)

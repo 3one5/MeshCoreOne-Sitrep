@@ -147,6 +147,7 @@ struct IdentityImportRetirementTests {
         let ghostPreserved = canonical?.radioID == canonicalRadioID && canonical?.connectionMethods.isEmpty == true
         #expect(originalPreserved)
         #expect(ghostPreserved)
+        fixture.ble.native.isReadyToWrite = true
         try await fixture.connect()
       }
       let laterIOWorks = try await fixture.manager.session?.getTime() != nil

@@ -102,7 +102,7 @@ struct NotificationServiceReadStateTests {
 
   @Test
   func `scheduleBadgeUpdate coalesces bursts without blocking and retires when getBadgeCount is cleared`() async throws {
-    let fixture = try Fixture()
+    let fixture = try Fixture(badgeUpdateDebounce: .milliseconds(15))
     defer { fixture.cleanup() }
     let arrived = Gate()
     let resume = Gate()
@@ -116,7 +116,7 @@ struct NotificationServiceReadStateTests {
     fixture.service.cancelPendingBadgeUpdate()
     fixture.service.getBadgeCount = nil
     await resume.open()
-    try await Task.sleep(for: .milliseconds(150))
+    try await Task.sleep(for: .milliseconds(30))
 
     #expect(fixture.recorder.badges.isEmpty)
     #expect(fixture.service.badgeCount == 0)
@@ -210,12 +210,16 @@ struct NotificationServiceReadStateTests {
     let recorder = Recorder()
     let service: NotificationService
 
-    init() throws {
+    init(badgeUpdateDebounce: Duration = .zero) throws {
       defaults = try #require(UserDefaults(suiteName: suite))
       for key in [AppStorageKey.notificationBadgeEnabled, .notifyContactMessages, .notifyChannelMessages, .notifyRoomMessages] {
         defaults.set(true, forKey: key.rawValue)
       }
-      service = NotificationService(notificationDefaults: defaults, systemOperations: recorder.operations)
+      service = NotificationService(
+        notificationDefaults: defaults,
+        systemOperations: recorder.operations,
+        badgeUpdateDebounce: badgeUpdateDebounce
+      )
       service.getBadgeCount = { [recorder] in await recorder.counts() }
     }
 

@@ -1,6 +1,7 @@
 import Foundation
 @testable import MC1Services
 @testable import MeshCore
+import MeshCoreTestSupport
 import Testing
 
 @Suite("Autonomous connection result ownership")
@@ -34,7 +35,8 @@ struct ConnectionManagerAutonomousPortTests {
   func `superseded autonomous handshake cannot resume fallback or replace the admitted choice`(_ sample: HandshakeSample) async throws {
     let entry = sample.entry
     let outcome = sample.outcome
-    let env = try ConnectionManagerRadioTestHarness()
+    let sessionClock = outcome == .failure ? TestClock() : nil
+    let env = try ConnectionManagerRadioTestHarness(sessionClock: sessionClock)
     let bluetooth = ConnectionMethod.bluetooth(peripheralUUID: env.deviceID, displayName: nil)
     let wifi = ConnectionMethod.wifi(host: "saved.test", port: 5123, displayName: nil)
     let saved = DeviceDTO.testDevice(id: env.deviceID, isActive: false).copy {
@@ -76,6 +78,12 @@ struct ConnectionManagerAutonomousPortTests {
       #expect(await nextTransport.connectCount == 0)
       if outcome == .cancellation { recovery.cancel() }
       await oldTransport.releaseReplies(for: .appStart)
+      if let sessionClock {
+        try await waitUntilClockAdvances(sessionClock, "superseded failure should settle") {
+          env.manager.connectionState == .ready && synced == [env.manager.currentConnection?.generation]
+        }
+        env.manager.sessionClockForTesting = nil
+      }
       await recovery.value
       let result = try await #require(replacement).value
       #expect(env.manager.isCurrent(result))

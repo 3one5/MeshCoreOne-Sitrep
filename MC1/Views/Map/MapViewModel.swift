@@ -51,6 +51,8 @@ final class MapViewModel {
   /// Version counter for the camera region, incremented to signal a new camera target
   private(set) var cameraRegionVersion = 0
 
+  private(set) var outlierNotice: MapOutlierNotice?
+
   var hasPinsForCenterAll: Bool {
     !visibleContacts.isEmpty || !visibleDiscovered.isEmpty
   }
@@ -59,6 +61,7 @@ final class MapViewModel {
 
   private var dataStoreProvider: @MainActor () -> PersistenceStore? = { nil }
   private var radioIDProvider: @MainActor () -> UUID? = { nil }
+  private var radioLocationProvider: @MainActor () -> CLLocationCoordinate2D? = { nil }
   private var localNodeNameProvider: @MainActor () -> String? = { nil }
   private var sitRepChannelFilter: @MainActor (ChannelDTO) -> Bool = {
     SitRep.isSitRepChannel(name: $0.name)
@@ -71,6 +74,10 @@ final class MapViewModel {
 
   private var radioID: UUID? {
     radioIDProvider()
+  }
+
+  private var radioLocation: CLLocationCoordinate2D? {
+    radioLocationProvider()
   }
 
   private static let reloadDebounce: Duration = .milliseconds(50)
@@ -104,16 +111,18 @@ final class MapViewModel {
     self.now = now
   }
 
-  /// Configure with the data store and radio this view model uses; a provider returning nil mirrors a disconnected state.
+  /// Configure with the data store, radio, and location this view model uses; a provider returning nil mirrors a disconnected state.
   func configure(
     dataStore: @escaping @MainActor () -> PersistenceStore?,
     radioID: @escaping @MainActor () -> UUID?,
+    radioLocation: @escaping @MainActor () -> CLLocationCoordinate2D?,
     localNodeName: @escaping @MainActor () -> String? = { nil },
     sitRepChannels: (@MainActor (ChannelDTO) -> Bool)? = nil,
     teamChannel: (@MainActor (ChannelDTO) -> Bool)? = nil
   ) {
     dataStoreProvider = dataStore
     radioIDProvider = radioID
+    radioLocationProvider = radioLocation
     localNodeNameProvider = localNodeName
     if let sitRepChannels {
       sitRepChannelFilter = sitRepChannels
@@ -192,6 +201,7 @@ final class MapViewModel {
 
   /// Re-filter unfiltered caches without a SwiftData fetch.
   func applyFilter(_ filter: MapFilterState) {
+    outlierNotice = nil
     let sanitized = filter.sanitized(for: .mainMap)
     pendingFilter = sanitized
     currentFilter = sanitized
@@ -201,6 +211,7 @@ final class MapViewModel {
   /// Re-evaluate rolling last-heard ranges against the current clock without a fetch.
   func refreshTimeWindow() {
     guard currentFilter.lastHeard.isActive else { return }
+    outlierNotice = nil
     rebuildDisplayPins()
   }
 
@@ -242,6 +253,7 @@ final class MapViewModel {
   }
 
   private func clearMapPinData() {
+    outlierNotice = nil
     allLocatedContacts = []
     allLocatedDiscovered = []
     inboundHopByKey = [:]
@@ -451,8 +463,24 @@ final class MapViewModel {
   // MARK: - Map Interaction
 
   func setCameraRegion(_ region: MKCoordinateRegion?) {
+    outlierNotice = nil
     cameraRegion = region
     cameraRegionVersion += 1
+  }
+
+  func acceptUserCameraRegion(_ region: MKCoordinateRegion) {
+    outlierNotice = nil
+    cameraRegion = region
+  }
+
+  func showAllFromOutlierNotice() {
+    guard let notice = outlierNotice else { return }
+    outlierNotice = nil
+    setCameraRegion(notice.fullRegion)
+  }
+
+  func dismissOutlierNotice() {
+    outlierNotice = nil
   }
 
   /// Drop a distinct pin at `coordinate`, fold it into `mapPoints`, and center the camera on it.
@@ -480,11 +508,16 @@ final class MapViewModel {
   func centerOnAllContacts() {
     var coordinates = visibleContacts.map(\.coordinate)
     coordinates += visibleDiscovered.map(\.coordinate)
-    guard !coordinates.isEmpty else {
+    let anchor: MapCameraFit.AnchorMode = radioLocation.map { .soft($0, includeInRegion: false) } ?? .none
+    guard let fit = MapCameraFit.fit(coordinates, anchor: anchor) else {
       cameraRegion = nil
+      outlierNotice = nil
       return
     }
-    setCameraRegion(coordinates.boundingRegion())
+    setCameraRegion(fit.region)
+    outlierNotice = fit.hasExcludedOutliers
+      ? MapOutlierNotice(excludedCount: fit.excludedCount, fullRegion: fit.fullRegion)
+      : nil
   }
 
   /// On entering the map, restore the user's saved camera if present, otherwise frame all

@@ -9,6 +9,7 @@ struct MapContentView: View {
   @Bindable var viewModel: MapViewModel
   let mapStyleSelection: MapStyleSelection
   let showLabels: Bool
+  let showsGrid: Bool
   let clusteringEnabled: Bool
   let isNorthLocked: Bool
   @Binding var selectedCallout: MapCalloutSelection?
@@ -33,6 +34,7 @@ struct MapContentView: View {
       mapStyle: mapStyleSelection,
       isOffline: !appState.offlineMapService.isNetworkAvailable,
       showLabels: showLabels,
+      showsGrid: showsGrid,
       clusteringEnabled: clusteringEnabled,
       showsUserLocation: true,
       isInteractive: true,
@@ -74,7 +76,7 @@ struct MapContentView: View {
         selectedPointScreenPosition = nil
       },
       onCameraRegionChange: { region in
-        viewModel.cameraRegion = region
+        viewModel.acceptUserCameraRegion(region)
         onPersistCamera(region)
         if selectedCallout != nil || selectedDroppedPin != nil || selectedSitRep != nil || selectedTeamMember != nil {
           selectedCallout = nil

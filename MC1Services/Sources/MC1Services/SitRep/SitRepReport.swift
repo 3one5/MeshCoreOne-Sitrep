@@ -43,8 +43,8 @@ public struct SitRepReport: Sendable, Equatable {
     MCForm.known(formID)
   }
 
-  public var grid: MaidenheadGrid? {
-    fields["GR"].flatMap(MaidenheadGrid.init)
+  public var grid: GridSquare? {
+    fields["GR"].flatMap(GridSquare.init)
   }
 
   /// True when the answers match a known form's questions and codes.

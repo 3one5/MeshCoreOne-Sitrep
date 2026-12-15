@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 @Suite("Maidenhead grid")
-struct MaidenheadGridTests {
+struct GridSquareTests {
   @Test(arguments: [
     (39.7392, -104.9903, 6, "DM79MR"), // Denver
     (39.7392, -104.9903, 4, "DM79"),
@@ -12,12 +12,12 @@ struct MaidenheadGridTests {
     (51.5072, -0.1276, 6, "IO91WM"), // London
   ])
   func `locator matches published grids`(lat: Double, lon: Double, length: Int, expected: String) {
-    #expect(MaidenheadGrid.locator(latitude: lat, longitude: lon, length: length) == expected)
+    #expect(GridSquare.locator(latitude: lat, longitude: lon, length: length) == expected)
   }
 
   @Test
   func `four character square spans two by one degrees`() throws {
-    let grid = try #require(MaidenheadGrid("dm79"))
+    let grid = try #require(GridSquare("dm79"))
     #expect(grid.locator == "DM79")
     #expect(grid.west == -106)
     #expect(grid.east == -104)
@@ -32,7 +32,7 @@ struct MaidenheadGridTests {
   ])
   func `every length contains the point it was made from`(lat: Double, lon: Double) throws {
     for length in [2, 4, 6, 8, 10] {
-      let grid = try #require(MaidenheadGrid(MaidenheadGrid.locator(latitude: lat, longitude: lon, length: length)))
+      let grid = try #require(GridSquare(GridSquare.locator(latitude: lat, longitude: lon, length: length)))
       #expect(grid.south <= lat && lat < grid.north)
       #expect(grid.west <= lon && lon < grid.east)
     }
@@ -40,7 +40,7 @@ struct MaidenheadGridTests {
 
   @Test(arguments: ["", "D", "DM7", "SM79", "DM7A", "DM79LZ", "DM79MR1", "DM79MRAA"])
   func `malformed locators are rejected`(locator: String) {
-    #expect(MaidenheadGrid(locator) == nil)
+    #expect(GridSquare(locator) == nil)
   }
 }
 

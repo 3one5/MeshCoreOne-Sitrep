@@ -112,7 +112,7 @@ struct SitRepComposerSheet: View {
       }
       .onChange(of: gridLength) { _, newLength in
         // Shorten or re-derive the grid when precision changes.
-        if grid.count > newLength, MaidenheadGrid(String(grid.prefix(newLength))) != nil {
+        if grid.count > newLength, GridSquare(String(grid.prefix(newLength))) != nil {
           grid = String(grid.prefix(newLength))
         } else if let location = appState.locationService.currentLocation, grid.count < newLength {
           applyLocation(location)
@@ -141,8 +141,8 @@ struct SitRepComposerSheet: View {
     form.fields.filter { $0.tag != "GR" }
   }
 
-  private var parsedGrid: MaidenheadGrid? {
-    MaidenheadGrid(grid)
+  private var parsedGrid: GridSquare? {
+    GridSquare(grid)
   }
 
   private var report: SitRepReport {
@@ -164,7 +164,7 @@ struct SitRepComposerSheet: View {
   }
 
   private var canSend: Bool {
-    !isSending && parsedGrid != nil && MaidenheadGrid.validLengths.subtracting([2]).contains(grid.count)
+    !isSending && parsedGrid != nil && GridSquare.validLengths.subtracting([2]).contains(grid.count)
   }
 
   private func answerKey(_ form: MCForm, _ question: MCForm.Question) -> String {
@@ -223,7 +223,7 @@ struct SitRepComposerSheet: View {
   }
 
   private func applyLocation(_ location: CLLocation) {
-    grid = MaidenheadGrid.locator(
+    grid = GridSquare.locator(
       latitude: location.coordinate.latitude,
       longitude: location.coordinate.longitude,
       length: gridLength

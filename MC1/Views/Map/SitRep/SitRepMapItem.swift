@@ -7,7 +7,7 @@ struct SitRepMapItem: Identifiable, Equatable {
   /// The channel message's id, so a tap can be traced back to the message.
   let id: UUID
   let report: SitRepReport
-  let grid: MaidenheadGrid
+  let grid: GridSquare
   let senderName: String
   /// Channel the report arrived on, e.g. `#sitrep` or a private team channel.
   let channelName: String

@@ -1,4 +1,4 @@
-# SitRep fork: local setup
+# MeshCore Teams: local setup
 
 This is a fork of [MeshCore One](https://github.com/Avi0n/MeshCoreOne) (GPL-3.0) that adds
 SitRepMapper-style situation reports. Work happens on feature branches; `main` tracks upstream.

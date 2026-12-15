@@ -11,7 +11,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleDisplayName</key>
-	<string>MeshCore Sitrep</string>
+	<string>MeshCore Teams</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -41,7 +41,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>MeshCore One needs camera access to scan channel QR codes.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>MeshCore Sitrep uses your location to suggest a recommended radio preset for your area, show your position on maps, and sort contacts by distance. When you enable location sharing, MeshCore Sitrep also advertises your location to your mesh contacts. While you share your position with your team, MeshCore Sitrep keeps using location in the background so teammates can see where you are.</string>
+	<string>MeshCore Teams uses your location to suggest a recommended radio preset for your area, show your position on maps, and sort contacts by distance. When you enable location sharing, MeshCore Teams also advertises your location to your mesh contacts. While you share your position with your team, MeshCore Teams keeps using location in the background so teammates can see where you are.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

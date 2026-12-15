@@ -1,8 +1,8 @@
-# MeshCore Sitrep Privacy Policy
+# MeshCore Teams Privacy Policy
 
-_Last updated: December 13, 2026_
+_Last updated: December 14, 2026_
 
-MeshCore Sitrep is an open-source iPhone app for MeshCore LoRa radios, based on
+MeshCore Teams is an open-source iPhone app for MeshCore LoRa radios, based on
 [MeshCore One](https://github.com/Avi0n/MeshCoreOne). This policy explains what the app does
 with your information.
 

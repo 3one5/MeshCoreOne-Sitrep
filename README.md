@@ -1,6 +1,6 @@
-# MeshCore One — SitRep fork
+# MeshCore Teams
 
-This is a fork of [MeshCore One](https://github.com/Avi0n/MeshCoreOne) that adds
+MeshCore Teams is a fork of [MeshCore One](https://github.com/Avi0n/MeshCoreOne) that adds
 situation reporting in the [SitRepMapper](https://sitrepnet.com/sitrepmapper/) /
 JS8Spotter MCForms format used by JS8Call operators:
 
